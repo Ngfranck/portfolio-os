@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -9,10 +10,11 @@ import {
   CheckmarkCircle02Icon,
   CodeIcon,
   FigmaIcon,
+  FramerIcon,
   GithubIcon,
   AdobeIllustratorIcon,
+  AdobePhotoshopIcon,
   Notion01Icon,
-  Photo,
   SparklesIcon,
   WebflowIcon,
 } from "@hugeicons/core-free-icons";
@@ -61,7 +63,7 @@ const categories: ToolboxCategory[] = [
       {
         name: "Photoshop",
         description: "Visual Design",
-        icon: Photo,
+        icon: AdobePhotoshopIcon,
       },
     ],
   },
@@ -72,7 +74,7 @@ const categories: ToolboxCategory[] = [
       {
         name: "Framer",
         description: "Web Design",
-        icon: SparklesIcon,
+        icon: FramerIcon,
       },
       {
         name: "Webflow",
@@ -119,23 +121,15 @@ const categories: ToolboxCategory[] = [
    MARQUEE ITEMS
 ============================================================ */
 
-const marqueeItems = [
-  "Figma",
-  "Next.js",
-  "GitHub",
-  "Notion",
-  "Webflow",
-  "Figma",
-  "Framer",
-  "Illustrator",
-  "Photoshop",
-  "Next.js",
-  "GitHub",
-  "Notion",
-  "Webflow",
-  "Figma",
-  "Framer",
-  "Illustrator",
+const marqueeItems: Tool[] = [
+  { name: "Figma", description: "", icon: FigmaIcon },
+  { name: "Next.js", description: "", icon: CodeIcon },
+  { name: "GitHub", description: "", icon: GithubIcon },
+  { name: "Notion", description: "", icon: Notion01Icon },
+  { name: "Webflow", description: "", icon: WebflowIcon },
+  { name: "Framer", description: "", icon: FramerIcon },
+  { name: "Illustrator", description: "", icon: AdobeIllustratorIcon },
+  { name: "Photoshop", description: "", icon: AdobePhotoshopIcon },
 ];
 
 /* ============================================================
@@ -155,7 +149,8 @@ function ToolItem({ tool }: { tool: Tool }) {
         py-3
         transition-all
         duration-300
-        hover:bg-[var(--portfolio-surface-hover)]
+        hover:bg-black/[0.025]
+        dark:hover:bg-white/[0.04]
       "
     >
       {/* ICON */}
@@ -170,8 +165,9 @@ function ToolItem({ tool }: { tool: Tool }) {
           rounded-lg
           border
           border-[var(--portfolio-border)]
-          bg-[var(--portfolio-bg)]
-          text-[var(--portfolio-icon)]
+          bg-[var(--portfolio-background)]
+          text-[var(--portfolio-text-primary)]
+          shadow-[0_1px_2px_rgba(0,0,0,0.03)]
           transition-all
           duration-300
           group-hover:border-[var(--portfolio-border-strong)]
@@ -227,18 +223,21 @@ function ToolboxCategoryCard({
     <article
       data-toolbox-card
       className="
+        portfolio-paper-card
         relative
-        min-h-[310px]
+        min-h-[270px]
         overflow-hidden
         rounded-[var(--portfolio-radius-lg)]
         border
         border-[var(--portfolio-border)]
         bg-[var(--portfolio-surface)]
-        p-6
+        p-5
+        shadow-[0_1px_2px_rgba(0,0,0,0.03)]
         transition-all
         duration-500
         hover:-translate-y-[2px]
         hover:border-[var(--portfolio-border-strong)]
+        sm:p-6
       "
     >
       {/* CATEGORY HEADER */}
@@ -313,7 +312,7 @@ function ToolboxCategoryCard({
       </div>
 
       {/* TOOLS */}
-      <div className="mt-7 space-y-1">
+      <div className="mt-5 space-y-1">
         {category.tools.map((tool) => (
           <ToolItem
             key={`${category.title}-${tool.name}`}
@@ -329,30 +328,46 @@ function ToolboxCategoryCard({
    MARQUEE ITEM
 ============================================================ */
 
-function MarqueeItem({ name }: { name: string }) {
+function MarqueeItem({ tool }: { tool: Tool }) {
   return (
     <div
       className="
         flex
         shrink-0
         items-center
-        gap-3
-        font-display
-        text-[12px]
-        font-medium
-        text-[var(--portfolio-text-muted)]
+        gap-2.5
+        pr-8
+        sm:pr-10
       "
     >
-      <span
-        className="
-          h-1
-          w-1
-          rounded-full
-          bg-[var(--portfolio-accent)]
-        "
+      <HugeiconsIcon
+        icon={tool.icon}
+        size={16}
+        strokeWidth={1.5}
+        aria-hidden="true"
+        className="text-[var(--portfolio-text-secondary)]"
       />
 
-      <span>{name}</span>
+      <span
+        className="
+          font-display
+          text-[12px]
+          font-medium
+          text-[var(--portfolio-text-muted)]
+        "
+      >
+        {tool.name}
+      </span>
+
+      <span
+        aria-hidden="true"
+        className="
+          ml-2
+          h-4
+          w-px
+          bg-[var(--portfolio-border)]
+        "
+      />
     </div>
   );
 }
@@ -616,17 +631,12 @@ export function ToolboxSection() {
       className="
         relative
         overflow-hidden
-        bg-[var(--portfolio-bg)]
-        px-4
-        py-[var(--portfolio-space-7)]
+        portfolio-section
         text-[var(--portfolio-text-primary)]
         transition-colors
-        duration-500
-        sm:px-6
-        lg:px-8
       "
     >
-      <div className="mx-auto max-w-[1240px]">
+      <div className="portfolio-container-medium">
         {/* ==================================================
             HEADER
         ================================================== */}
@@ -634,36 +644,31 @@ export function ToolboxSection() {
         <div
           data-toolbox-header
           className="
-            grid
-            grid-cols-1
-            gap-10
-            lg:grid-cols-[1.05fr_0.95fr]
-            lg:items-end
+            mx-auto
+            text-center
           "
         >
-          {/* LEFT */}
+          {/* BADGE */}
 
-          <div>
-            {/* BADGE */}
-
-            <div
-              data-toolbox-badge
-              className="
-                inline-flex
-                items-center
-                gap-2
-                rounded-full
-                border
-                border-[var(--portfolio-border)]
-                bg-[var(--portfolio-surface)]
-                px-3
-                py-2
-                font-display
-                text-[12px]
-                font-medium
-                text-[var(--portfolio-text-primary)]
-              "
-            >
+          <div
+            data-toolbox-badge
+            className="
+              mx-auto
+              inline-flex
+              items-center
+              gap-2
+              rounded-full
+              border
+              border-[var(--portfolio-border)]
+              bg-[var(--portfolio-surface)]
+              px-3
+              py-2
+              font-display
+              text-[12px]
+              font-medium
+              text-[var(--portfolio-text-primary)]
+            "
+          >
               <span
                 className="
                   relative
@@ -704,70 +709,68 @@ export function ToolboxSection() {
             <h2
               data-toolbox-title
               className="
-                mt-7
-                max-w-[720px]
+                mx-auto
+                mt-6
+                max-w-[820px]
                 font-display
-                text-[clamp(3rem,6.5vw,5.8rem)]
+                text-[clamp(2.1rem,6vw,5.5rem)]
                 font-semibold
-                leading-[0.91]
+                leading-[0.95]
                 tracking-[var(--portfolio-tracking-display)]
               "
             >
               <span className="text-[var(--portfolio-text-primary)]">
                 The tools
-              </span>{" "}
-              <span className="font-normal text-[var(--portfolio-text-muted)]">
-                behind the
               </span>
               <br />
               <span className="font-normal text-[var(--portfolio-text-muted)]">
-                work
+                behind the work
               </span>
             </h2>
-          </div>
 
-          {/* RIGHT */}
+          {/* SUBTITLE */}
 
-          <div className="max-w-[500px] lg:ml-auto">
-            <p
-              data-toolbox-description
-              className="
-                font-body
-                text-[15px]
-                leading-[1.65]
-                tracking-[var(--portfolio-tracking-body)]
-                text-[var(--portfolio-text-secondary)]
-              "
-            >
-              A focused toolkit for turning a strong idea into a cohesive
-              brand identity, intuitive interface and polished digital
-              experience.
-            </p>
+          <p
+            data-toolbox-description
+            className="
+              mx-auto
+              mt-5
+              max-w-[620px]
+              font-body
+              text-[15px]
+              leading-[1.65]
+              tracking-[var(--portfolio-tracking-body)]
+              text-[var(--portfolio-text-secondary)]
+            "
+          >
+            A focused toolkit for turning a strong idea into a cohesive
+            brand identity, intuitive interface and polished digital
+            experience.
+          </p>
 
-            {/* SUPPORT LINE */}
+          {/* SUPPORT LINE */}
 
-            <div
-              data-toolbox-support
-              className="
-                mt-5
-                flex
-                items-center
-                gap-2
-                font-body
-                text-[11px]
-                font-medium
-                text-[var(--portfolio-text-muted)]
-              "
-            >
-              <HugeiconsIcon
-                icon={CheckmarkCircle02Icon}
-                size={15}
-                strokeWidth={1.5}
-                color="var(--portfolio-accent)"
-              />
+          <div
+            data-toolbox-support
+            className="
+              mt-4
+              inline-flex
+              items-center
+              gap-2
+              font-body
+              text-[11px]
+              font-medium
+              text-[var(--portfolio-text-muted)]
+            "
+          >
+            <HugeiconsIcon
+              icon={CheckmarkCircle02Icon}
+              size={15}
+              strokeWidth={1.5}
+              color="var(--portfolio-accent)"
+            />
 
-              <span>The right tools for each project</span>
-            </div>
+            <span>The right tools for each project</span>
           </div>
         </div>
 
@@ -777,7 +780,7 @@ export function ToolboxSection() {
 
         <div
           className="
-            mt-16
+            mt-10
             grid
             grid-cols-1
             gap-4
@@ -800,7 +803,7 @@ export function ToolboxSection() {
         <div
           data-toolbox-bottom
           className="
-            mt-14
+            mt-10
             flex
             flex-col
             gap-5
@@ -839,7 +842,7 @@ export function ToolboxSection() {
 
           {/* RIGHT */}
 
-          <a
+          <Link
             data-toolbox-bottom-cta
             data-cursor="magnetic"
             href="/#contact"
@@ -871,7 +874,7 @@ export function ToolboxSection() {
                 group-hover:-translate-y-1
               "
             />
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -883,12 +886,12 @@ export function ToolboxSection() {
         data-toolbox-marquee
         className="
           relative
-          mt-16
+          mt-10
           w-full
           overflow-hidden
           border-y
           border-[var(--portfolio-border)]
-          py-5
+          py-4
         "
       >
         {/* LEFT FADE */}
@@ -902,7 +905,7 @@ export function ToolboxSection() {
             z-10
             w-20
             bg-gradient-to-r
-            from-[var(--portfolio-bg)]
+            from-[var(--portfolio-background)]
             to-transparent
             sm:w-32
           "
@@ -919,7 +922,7 @@ export function ToolboxSection() {
             z-10
             w-20
             bg-gradient-to-l
-            from-[var(--portfolio-bg)]
+            from-[var(--portfolio-background)]
             to-transparent
             sm:w-32
           "
@@ -932,15 +935,13 @@ export function ToolboxSection() {
               flex
               w-max
               items-center
-              gap-10
-              px-4
             "
           >
             {[...marqueeItems, ...marqueeItems].map(
-              (item, index) => (
+              (tool, index) => (
                 <MarqueeItem
-                  key={`${item}-${index}`}
-                  name={item}
+                  key={`${tool.name}-${index}`}
+                  tool={tool}
                 />
               )
             )}

@@ -92,7 +92,8 @@ export function ArticlesPageAnimations({
             {
               opacity: 1,
               y: 0,
-              clipPath: "inset(0 0 0% 0)",
+              clipPath: "inset(-10% 0% -30% 0%)",
+              clearProps: "clipPath",
               duration: 1,
               ease: "power4.out",
             },

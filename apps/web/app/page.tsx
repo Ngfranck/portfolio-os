@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 
 import { Hero } from "./components/home/hero";
 
-import { About } from "./components/home/about";
-
-import { ProjectsSection } from "./components/projects-section";
+import { WorkSection } from "./components/home/work-section";
 
 import { GallerySection } from "./components/home/gallery-section";
 
@@ -22,7 +20,7 @@ import { ContactSection } from "./components/home/contact-section";
 
 import { Footer } from "./components/home/FooterSection";
 
-import { getFeaturedProjects } from "../services/projects/project.service";
+import { getPublishedProjects } from "../services/projects/project.service";
 
 import { getFeaturedServices } from "../services/services/service.service";
 
@@ -75,14 +73,14 @@ export default async function HomePage() {
     settings,
     galleryItems,
   ] = await Promise.all([
-    getFeaturedProjects(),
+    getPublishedProjects(),
     getFeaturedServices(),
     getFeaturedTestimonials(),
     getSiteSettings(),
     getPublishedGalleryItems(8),
   ]);
 
-  const featuredProjects = projects.map((project) => ({
+  const publishedProjects = projects.map((project) => ({
     slug: project.slug,
 
     title: project.title,
@@ -97,6 +95,7 @@ export default async function HomePage() {
     shortDescription: project.shortDescription,
 
     image: project.coverImage ?? "",
+    images: project.images.map((image) => image.url),
 
     services: project.services.map(
       ({ service }) => service.title,
@@ -110,30 +109,21 @@ export default async function HomePage() {
       <Hero
         siteName={settings.siteName}
         ownerName={settings.ownerName}
-        siteTagline={settings.siteTagline}
         siteDescription={settings.siteDescription}
         isAvailableForProjects={
           settings.isAvailableForProjects
         }
       />
 
-      <About
-  settings={{
-    linkedinUrl: settings.linkedinUrl,
-    behanceUrl: settings.behanceUrl,
-    instagramUrl: settings.instagramUrl,
-  }}
-/>
-
-      <ProjectsSection projects={featuredProjects} />
-
-      <GallerySection items={galleryItems} />
-
-      <ProcessSection />
+      <WorkSection projects={publishedProjects} />
 
       <ServicesSection services={services} />
 
+      <GallerySection items={galleryItems} />
+
       <WhyChooseMeSection />
+
+      <ProcessSection />
 
       <ToolboxSection />
 

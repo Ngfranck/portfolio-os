@@ -41,3 +41,9 @@ export type {
   IconProps,
   IconSize,
 } from "./components/icon/icon";
+
+export { Card } from "./components/card";
+export type {
+  CardProps,
+  CardVariant,
+} from "./components/card";

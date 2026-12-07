@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowUpRight01Icon,
   Mail01Icon,
-  SparklesIcon,
 } from "@hugeicons/core-free-icons";
 
 import { createContactMessage } from "../../(public)/contact/actions";
@@ -54,6 +54,45 @@ export function ContactSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    function applyServiceRequest(value: unknown) {
+      if (typeof value !== "string" || !value.trim()) {
+        return;
+      }
+
+      setFormData((previous) => ({
+        ...previous,
+        subject: value,
+      }));
+    }
+
+    try {
+      applyServiceRequest(
+        window.sessionStorage.getItem("portfolio-service-request"),
+      );
+    } catch {
+      // Stockage indisponible : on ignore la pré-sélection.
+    }
+
+    function handleServiceRequest(event: Event) {
+      applyServiceRequest(
+        (event as CustomEvent<string>).detail,
+      );
+    }
+
+    window.addEventListener(
+      "portfolio:service-request",
+      handleServiceRequest,
+    );
+
+    return () => {
+      window.removeEventListener(
+        "portfolio:service-request",
+        handleServiceRequest,
+      );
+    };
+  }, []);
 
   function handleChange(
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -117,10 +156,10 @@ export function ContactSection({
       const ctx = gsap.context(() => {
         const badge = section.querySelector("[data-contact-badge]");
         const title = section.querySelector("[data-contact-title]");
+        const avatar = section.querySelector("[data-contact-avatar]");
         const description = section.querySelector(
           "[data-contact-description]"
         );
-        const cta = section.querySelector("[data-contact-cta]");
 
         const availabilityCard = section.querySelector(
           "[data-contact-availability]"
@@ -157,7 +196,7 @@ export function ContactSection({
           [
             badge,
             description,
-            cta,
+            avatar,
             availabilityContent,
             contactForm,
             footerLine,
@@ -169,9 +208,13 @@ export function ContactSection({
         );
 
         gsap.set(
-          [badge, description, availabilityContent, footerLine].filter(
-            Boolean
-          ),
+          [
+            badge,
+            description,
+            avatar,
+            availabilityContent,
+            footerLine,
+          ].filter(Boolean),
           {
             y: 24,
           }
@@ -184,12 +227,7 @@ export function ContactSection({
           });
         }
 
-        if (cta) {
-          gsap.set(cta, {
-            y: 24,
-            scale: 0.97,
-          });
-        }
+
 
         if (availabilityCard) {
           gsap.set(availabilityCard, {
@@ -232,7 +270,7 @@ export function ContactSection({
          * =====================================================
          */
 
-        if (badge && title && description && cta) {
+        if (badge && title && description) {
           const introTimeline = gsap.timeline({
             scrollTrigger: {
               trigger: section,
@@ -269,15 +307,14 @@ export function ContactSection({
               "-=0.4"
             )
             .to(
-              cta,
+              avatar,
               {
                 opacity: 1,
                 y: 0,
-                scale: 1,
-                duration: 0.6,
+                duration: 0.55,
                 ease: "power3.out",
               },
-              "-=0.3"
+              "-=0.25"
             );
         }
 
@@ -435,10 +472,12 @@ export function ContactSection({
     transition-colors
     duration-[var(--portfolio-motion-fast)]
     placeholder:text-[var(--portfolio-text-muted)]
-    focus:border-[var(--portfolio-text-primary)]
+    focus:border-black/20
     focus-visible:ring-2
-    focus-visible:ring-[var(--portfolio-accent)]
+    focus-visible:ring-black/10
     focus-visible:ring-offset-2
+    dark:focus:border-white/25
+    dark:focus-visible:ring-white/10
   `;
 
   const labelClassName = `
@@ -452,6 +491,11 @@ export function ContactSection({
   `;
 
   const isAvailable = settings.isAvailableForProjects;
+  const hasFormInput =
+    formData.name.trim().length > 0 ||
+    formData.email.trim().length > 0 ||
+    formData.subject.trim().length > 0 ||
+    formData.message.trim().length > 0;
 
   return (
     <section
@@ -461,17 +505,13 @@ export function ContactSection({
       className="
         relative
         overflow-hidden
-        bg-[var(--portfolio-surface)]
-        px-4
-        py-[var(--portfolio-space-7)]
+        portfolio-section
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
-        sm:px-6
-        lg:px-8
       "
     >
-      <div className="relative mx-auto max-w-[1320px]">
+      <div className="portfolio-container-wide relative">
         <div
           className="
             grid
@@ -610,411 +650,25 @@ export function ContactSection({
               considered digital experience around your goals and audience.
             </p>
 
-            {/* CTA */}
-
-            <div className="mt-8">
-              {settings.contactEmail && (
-                <a
-                  data-contact-cta
-                  data-cursor="magnetic"
-                  href={`mailto:${settings.contactEmail}`}
-                  aria-label={`Email ${settings.contactEmail}`}
-                  className="
-                    group
-                    inline-flex
-                    h-12
-                    items-center
-                    gap-2.5
-                    rounded-full
-                    bg-[var(--portfolio-text-primary)]
-                    px-6
-                    font-display
-                    text-[13px]
-                    font-medium
-                    tracking-[-0.01em]
-                    text-[var(--portfolio-background)]
-                    transition-all
-                    duration-[var(--portfolio-motion-fast)]
-                    hover:-translate-y-[1px]
-                    hover:shadow-[0_12px_30px_rgba(0,0,0,0.12)]
-                    focus-visible:outline-none
-                    focus-visible:ring-2
-                    focus-visible:ring-[var(--portfolio-accent)]
-                    focus-visible:ring-offset-2
-                    dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.25)]
-                  "
-                >
-                  <HugeiconsIcon
-                    icon={Mail01Icon}
-                    size={16}
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                  />
-
-                  <span>Let&apos;s discuss your project</span>
-
-                  <HugeiconsIcon
-                    icon={ArrowUpRight01Icon}
-                    size={15}
-                    strokeWidth={1.7}
-                    aria-hidden="true"
-                    className="
-                      text-[var(--portfolio-accent)]
-                      transition-transform
-                      duration-[var(--portfolio-motion-fast)]
-                      group-hover:-translate-y-[1px]
-                      group-hover:translate-x-[1px]
-                    "
-                  />
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* =================================================
-              RIGHT — CONTACT FORM AND INFORMATION
-          ================================================= */}
-
-          <div className="flex flex-col justify-end">
-            {/* AVAILABILITY */}
-
-            <div
-              data-contact-availability
+            <Image
+              data-contact-avatar
+              src="/images/about/photo-franck.jpg"
+              alt="Franck Ngoka"
+              width={64}
+              height={64}
+              sizes="64px"
               className="
-                rounded-[var(--portfolio-radius-lg)]
-                border
-                border-[var(--portfolio-border)]
-                bg-[var(--portfolio-surface)]
-                p-6
-                shadow-[0_8px_30px_rgba(0,0,0,0.025)]
-                backdrop-blur-md
-                transition-colors
-                duration-[var(--portfolio-motion-normal)]
-                dark:shadow-none
+                mt-7
+                h-16
+                w-16
+                rounded-full
+                object-cover
+                object-[center_30%]
+                ring-1
+                ring-[var(--portfolio-border)]
+                will-change-transform
               "
-            >
-              <div
-                data-contact-availability-content
-                className="flex items-center justify-between gap-4"
-              >
-                <div
-                  className="
-                    flex
-                    items-center
-                    gap-2.5
-                    font-display
-                    text-[14px]
-                    font-semibold
-                    tracking-[-0.015em]
-                    text-[var(--portfolio-text-primary)]
-                  "
-                >
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span
-                      className={`
-                        absolute
-                        inset-0
-                        rounded-full
-                        opacity-30
-                        ${
-                          isAvailable
-                            ? "animate-ping bg-[var(--portfolio-accent-green)]"
-                            : "bg-[var(--portfolio-text-muted)]"
-                        }
-                      `}
-                    />
-
-                    <span
-                      className={`
-                        relative
-                        h-2
-                        w-2
-                        rounded-full
-                        ${
-                          isAvailable
-                            ? "bg-[var(--portfolio-accent-green)]"
-                            : "bg-[var(--portfolio-text-muted)]"
-                        }
-                      `}
-                    />
-                  </span>
-
-                  {isAvailable
-                    ? "Available for new projects"
-                    : "Currently unavailable"}
-                </div>
-
-                <HugeiconsIcon
-                  icon={SparklesIcon}
-                  size={18}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                  className="text-[var(--portfolio-accent)]"
-                />
-              </div>
-
-              <p
-                className="
-                  mt-3
-                  max-w-[420px]
-                  font-body
-                  text-[13px]
-                  leading-[1.55]
-                  text-[var(--portfolio-text-secondary)]
-                "
-              >
-                {isAvailable
-                  ? "I am available to collaborate on selected brand, web and digital product projects."
-                  : "I am not taking on new projects right now, but you are welcome to leave a message."}
-              </p>
-            </div>
-
-            {/* CONTACT FORM */}
-
-            <form
-              data-contact-form
-              onSubmit={handleSubmit}
-              aria-label="Contact form"
-              className="
-                mt-6
-                space-y-5
-                rounded-[var(--portfolio-radius-lg)]
-                border
-                border-[var(--portfolio-border)]
-                bg-[var(--portfolio-surface)]
-                p-5
-                sm:p-6
-              "
-            >
-              <div>
-                <h3
-                  className="
-                    font-display
-                    text-xl
-                    font-semibold
-                    tracking-[-0.03em]
-                  "
-                >
-                  Tell me about your project
-                </h3>
-
-                <p
-                  className="
-                    mt-2
-                    font-body
-                    text-[13px]
-                    leading-relaxed
-                    text-[var(--portfolio-text-secondary)]
-                  "
-                >
-                  Share your goals, audience and what you would like to create.
-                </p>
-              </div>
-
-              {/* NAME */}
-
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className={labelClassName}
-                >
-                  Name
-                </label>
-
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Your full name"
-                  className={fieldClassName}
-                />
-              </div>
-
-              {/* EMAIL */}
-
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className={labelClassName}
-                >
-                  Email address
-                </label>
-
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  maxLength={254}
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  className={fieldClassName}
-                />
-              </div>
-
-              {/* SUBJECT */}
-
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className={labelClassName}
-                >
-                  Subject
-                </label>
-
-                <input
-                  id="contact-subject"
-                  name="subject"
-                  type="text"
-                  required
-                  minLength={3}
-                  maxLength={150}
-                  value={formData.subject}
-                  onChange={handleChange}
-                  placeholder="What are you working on?"
-                  className={fieldClassName}
-                />
-              </div>
-
-              {/* MESSAGE */}
-
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className={labelClassName}
-                >
-                  Project details
-                </label>
-
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  required
-                  minLength={10}
-                  maxLength={5000}
-                  rows={5}
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Describe your project, goals, audience and any key requirements..."
-                  className={`${fieldClassName} min-h-[140px] resize-y`}
-                />
-              </div>
-
-              {/* ERROR MESSAGE */}
-
-              {errorMessage && (
-                <p
-                  role="alert"
-                  className="
-                    rounded-[var(--portfolio-radius-md)]
-                    border
-                    border-[var(--portfolio-border)]
-                    px-4
-                    py-3
-                    text-sm
-                    leading-relaxed
-                    text-[var(--portfolio-text-secondary)]
-                  "
-                >
-                  {errorMessage}
-                </p>
-              )}
-
-              {/* SUCCESS MESSAGE */}
-
-              {successMessage && (
-                <p
-                  role="status"
-                  className="
-                    rounded-[var(--portfolio-radius-md)]
-                    border
-                    border-[var(--portfolio-border)]
-                    px-4
-                    py-3
-                    text-sm
-                    leading-relaxed
-                    text-[var(--portfolio-text-primary)]
-                  "
-                >
-                  {successMessage}
-                </p>
-              )}
-
-              {/* SUBMIT */}
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="
-                  group
-                  inline-flex
-                  min-h-12
-                  w-full
-                  items-center
-                  justify-center
-                  gap-3
-                  rounded-full
-                  border
-                  border-[var(--portfolio-border)]
-                  px-5
-                  py-3
-                  font-display
-                  text-[13px]
-                  font-medium
-                  text-[var(--portfolio-text-primary)]
-                  transition-all
-                  duration-[var(--portfolio-motion-fast)]
-                  hover:-translate-y-[1px]
-                  hover:bg-black/[0.025]
-                  focus-visible:outline-none
-                  focus-visible:ring-2
-                  focus-visible:ring-[var(--portfolio-accent)]
-                  focus-visible:ring-offset-2
-                  disabled:cursor-not-allowed
-                  disabled:opacity-50
-                  dark:hover:bg-white/[0.04]
-                "
-              >
-                <span>
-                  {isSubmitting
-                    ? "Sending..."
-                    : "Send message"}
-                </span>
-
-                <HugeiconsIcon
-                  icon={ArrowUpRight01Icon}
-                  size={16}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                  className="
-                    text-[var(--portfolio-accent)]
-                    transition-transform
-                    duration-[var(--portfolio-motion-fast)]
-                    group-hover:-translate-y-[1px]
-                    group-hover:translate-x-[1px]
-                  "
-                />
-              </button>
-
-              <p
-                className="
-                  font-body
-                  text-[11px]
-                  leading-relaxed
-                  text-[var(--portfolio-text-muted)]
-                "
-              >
-                Your information is used only to respond to your enquiry.
-              </p>
-            </form>
+            />
 
             {/* CONTACT LINKS */}
 
@@ -1024,6 +678,7 @@ export function ContactSection({
               <div
                 data-contact-links
                 className="
+                  portfolio-paper-card
                   mt-4
                   overflow-hidden
                   rounded-[var(--portfolio-radius-lg)]
@@ -1323,52 +978,263 @@ export function ContactSection({
               </div>
             )}
           </div>
-        </div>
 
-        {/* ===================================================
-            FOOTER — WITHOUT BACK TO TOP
-        =================================================== */}
+          {/* =================================================
+              RIGHT — CONTACT FORM AND INFORMATION
+          ================================================= */}
 
-        <div
-          data-contact-footer
-          className="
-            mt-20
-            flex
-            flex-col
-            gap-5
-            border-t
-            border-[var(--portfolio-border)]
-            pt-7
-            sm:flex-row
-            sm:items-center
-            sm:justify-between
-          "
-        >
-          <div
-            data-contact-footer-message
-            className="
-              flex
-              items-center
-              gap-2.5
-              font-display
-              text-[13px]
-              font-medium
-              text-[var(--portfolio-text-secondary)]
-            "
-          >
-            <HugeiconsIcon
-              icon={SparklesIcon}
-              size={15}
-              strokeWidth={1.5}
-              aria-hidden="true"
-              className="text-[var(--portfolio-accent)]"
-            />
+          <div className="flex flex-col justify-end">
+            {/* CONTACT FORM */}
 
-            <span>
-              The right design for the right problem.
-            </span>
+            <form
+              data-contact-form
+              onSubmit={handleSubmit}
+              aria-label="Contact form"
+              className="
+                portfolio-paper-card
+                mt-6
+                space-y-5
+                rounded-[var(--portfolio-radius-lg)]
+                border
+                border-[var(--portfolio-border)]
+                bg-[var(--portfolio-surface)]
+                p-5
+                sm:p-6
+              "
+            >
+              <div>
+                <h3
+                  className="
+                    font-display
+                    text-xl
+                    font-semibold
+                    tracking-[-0.03em]
+                  "
+                >
+                  Tell me about your project
+                </h3>
+
+                <p
+                  className="
+                    mt-2
+                    font-body
+                    text-[13px]
+                    leading-relaxed
+                    text-[var(--portfolio-text-secondary)]
+                  "
+                >
+                  Share your goals, audience and what you would like to create.
+                </p>
+              </div>
+
+              {/* NAME */}
+
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className={labelClassName}
+                >
+                  Name
+                </label>
+
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Your full name"
+                  className={fieldClassName}
+                />
+              </div>
+
+              {/* EMAIL */}
+
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className={labelClassName}
+                >
+                  Email address
+                </label>
+
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="you@example.com"
+                  className={fieldClassName}
+                />
+              </div>
+
+              {/* SUBJECT */}
+
+              <div>
+                <label
+                  htmlFor="contact-subject"
+                  className={labelClassName}
+                >
+                  Subject
+                </label>
+
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  required
+                  minLength={3}
+                  maxLength={150}
+                  value={formData.subject}
+                  onChange={handleChange}
+                  placeholder="What are you working on?"
+                  className={fieldClassName}
+                />
+              </div>
+
+              {/* MESSAGE */}
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className={labelClassName}
+                >
+                  Project details
+                </label>
+
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  required
+                  minLength={10}
+                  maxLength={5000}
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Describe your project, goals, audience and any key requirements..."
+                  className={`${fieldClassName} min-h-[140px] resize-y`}
+                />
+              </div>
+
+              {/* ERROR MESSAGE */}
+
+              {errorMessage && (
+                <p
+                  role="alert"
+                  className="
+                    rounded-[var(--portfolio-radius-md)]
+                    border
+                    border-[var(--portfolio-border)]
+                    px-4
+                    py-3
+                    text-sm
+                    leading-relaxed
+                    text-[var(--portfolio-text-secondary)]
+                  "
+                >
+                  {errorMessage}
+                </p>
+              )}
+
+              {/* SUCCESS MESSAGE */}
+
+              {successMessage && (
+                <p
+                  role="status"
+                  className="
+                    rounded-[var(--portfolio-radius-md)]
+                    border
+                    border-[var(--portfolio-border)]
+                    px-4
+                    py-3
+                    text-sm
+                    leading-relaxed
+                    text-[var(--portfolio-text-primary)]
+                  "
+                >
+                  {successMessage}
+                </p>
+              )}
+
+              {/* SUBMIT */}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className={`
+                  group
+                  inline-flex
+                  min-h-12
+                  w-full
+                  items-center
+                  justify-center
+                  gap-3
+                  rounded-full
+                  border
+                  px-5
+                  py-3
+                  font-display
+                  text-[13px]
+                  transition-all
+                  duration-[var(--portfolio-motion-fast)]
+                  hover:-translate-y-[1px]
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-offset-2
+                  disabled:cursor-not-allowed
+                  disabled:opacity-50
+                  ${
+                    hasFormInput
+                      ? "border-[var(--portfolio-text-primary)] bg-[var(--portfolio-text-primary)] font-bold text-[var(--portfolio-background)] shadow-[0_10px_28px_rgba(0,0,0,0.12)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.16)] focus-visible:ring-black/15 dark:focus-visible:ring-white/20"
+                      : "border-[var(--portfolio-border)] font-medium text-[var(--portfolio-text-primary)] hover:bg-black/[0.025] focus-visible:ring-black/10 dark:hover:bg-white/[0.04] dark:focus-visible:ring-white/10"
+                  }
+                `}
+              >
+                <span>
+                  {isSubmitting
+                    ? "Sending..."
+                    : "Send message"}
+                </span>
+
+                <HugeiconsIcon
+                  icon={ArrowUpRight01Icon}
+                  size={16}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                  className="
+                    text-[var(--portfolio-accent)]
+                    transition-transform
+                    duration-[var(--portfolio-motion-fast)]
+                    group-hover:-translate-y-[1px]
+                    group-hover:translate-x-[1px]
+                  "
+                />
+              </button>
+
+              <p
+                className="
+                  font-body
+                  text-[11px]
+                  leading-relaxed
+                  text-[var(--portfolio-text-muted)]
+                "
+              >
+                Your information is used only to respond to your enquiry.
+              </p>
+            </form>
+
+
           </div>
         </div>
+
       </div>
     </section>
   );

@@ -196,7 +196,8 @@ export function ProjectHero({ project }: ProjectHeroProps) {
           {
             opacity: 1,
             y: 0,
-            clipPath: "inset(0 0 0% 0)",
+            clipPath: "inset(-10% 0% -30% 0%)",
+            clearProps: "clipPath",
             duration: 1,
             ease: "power4.out",
           },
@@ -369,15 +370,15 @@ export function ProjectHero({ project }: ProjectHeroProps) {
         overflow-hidden
         bg-[var(--portfolio-background)]
         px-5
-        pb-16
-        pt-32
+        pb-10
+        pt-24
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
         sm:px-8
         lg:px-16
-        lg:pb-24
-        lg:pt-40
+        lg:pb-16
+        lg:pt-28
       "
     >
       <div className="mx-auto max-w-[1320px]">
@@ -713,18 +714,6 @@ export function ProjectHero({ project }: ProjectHeroProps) {
               w-full
               object-cover
               will-change-transform
-            "
-          />
-
-          <div
-            className="
-              pointer-events-none
-              absolute
-              inset-0
-              bg-gradient-to-t
-              from-black/20
-              via-transparent
-              to-transparent
             "
           />
         </div>

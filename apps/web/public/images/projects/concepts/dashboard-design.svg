@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#edf1f4"/>
+  <text x="72" y="76" fill="#72818a" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">INDEPENDENT DESIGN STUDY · 2026</text>
+  <text x="72" y="182" fill="#1e2b33" font-family="Georgia,serif" font-size="78">Clarity in</text>
+  <text x="72" y="265" fill="#1e2b33" font-family="Georgia,serif" font-size="78" font-style="italic">every signal.</text>
+  <text x="72" y="316" fill="#72818a" font-family="Arial,sans-serif" font-size="16" letter-spacing="3">DASHBOARD &amp; DATA DESIGN · CONCEPT</text>
+  <rect x="72" y="354" width="1056" height="356" rx="20" fill="#fff"/>
+  <text x="108" y="405" fill="#1e2b33" font-family="Arial,sans-serif" font-size="20" font-weight="700">Business overview</text>
+  <text x="108" y="431" fill="#87949b" font-family="Arial,sans-serif" font-size="13">A considered view of key activity</text>
+  <rect x="108" y="453" width="210" height="76" rx="12" fill="#f3f6f7"/>
+  <text x="127" y="480" fill="#87949b" font-family="Arial,sans-serif" font-size="12">TOTAL REVENUE</text>
+  <text x="127" y="512" fill="#1e2b33" font-family="Arial,sans-serif" font-size="24" font-weight="700">$24,680</text>
+  <rect x="332" y="453" width="210" height="76" rx="12" fill="#f3f6f7"/>
+  <text x="351" y="480" fill="#87949b" font-family="Arial,sans-serif" font-size="12">ACTIVE USERS</text>
+  <text x="351" y="512" fill="#1e2b33" font-family="Arial,sans-serif" font-size="24" font-weight="700">1,284</text>
+  <rect x="556" y="453" width="210" height="76" rx="12" fill="#f3f6f7"/>
+  <text x="575" y="480" fill="#87949b" font-family="Arial,sans-serif" font-size="12">ORDERS</text>
+  <text x="575" y="512" fill="#1e2b33" font-family="Arial,sans-serif" font-size="24" font-weight="700">846</text>
+  <rect x="780" y="453" width="312" height="76" rx="12" fill="#fff4ef"/>
+  <text x="799" y="480" fill="#a77c69" font-family="Arial,sans-serif" font-size="12">PERIOD</text>
+  <text x="799" y="512" fill="#683d2e" font-family="Arial,sans-serif" font-size="22" font-weight="700">Last 30 days</text>
+  <rect x="108" y="550" width="984" height="126" rx="12" fill="#f8fafb"/>
+  <path d="M145 645 C225 620 248 628 310 594 S420 624 495 577 S615 612 680 570 S775 595 850 558 S958 579 1055 548" fill="none" stroke="#e30613" stroke-width="4" stroke-linecap="round"/>
+  <path d="M145 645 C225 620 248 628 310 594 S420 624 495 577 S615 612 680 570 S775 595 850 558 S958 579 1055 548 L1055 664 L145 664Z" fill="#e30613" opacity=".08"/>
+  <text x="72" y="762" fill="#72818a" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">CONCEPT PROJECT · NOT CLIENT WORK</text>
+</svg>

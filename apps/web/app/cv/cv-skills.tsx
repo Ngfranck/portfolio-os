@@ -424,6 +424,7 @@ export function CVSkills() {
               <div
                 key={tool.name}
                 className="
+                  portfolio-paper-card
                   group
                   rounded-[var(--portfolio-radius-md)]
                   border
@@ -509,6 +510,7 @@ export function CVSkills() {
 
         <div
           className="
+            portfolio-paper-card
             mt-16
             overflow-hidden
             rounded-[var(--portfolio-radius-lg)]

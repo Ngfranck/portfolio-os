@@ -604,7 +604,7 @@ export default function CVPage() {
                 font-semibold
               "
             >
-              Bachelor's Degree in Software Engineering
+              Bachelor&apos;s Degree in Software Engineering
             </h3>
 
             <p
@@ -701,6 +701,7 @@ export default function CVPage() {
 
         <section
           className="
+            portfolio-paper-card
             mt-8
             overflow-hidden
             rounded-[var(--portfolio-radius-lg)]

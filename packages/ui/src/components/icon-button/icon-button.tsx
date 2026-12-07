@@ -24,10 +24,10 @@ export interface IconButtonProps
 
 const variants: Record<IconButtonVariant, string> = {
   primary:
-    "bg-text-primary text-background hover:opacity-90",
+    "bg-text-primary text-background shadow-xs hover:opacity-90",
 
   secondary:
-    "bg-surface text-text-primary border border-border hover:bg-background",
+    "bg-surface text-text-primary border border-border shadow-xs hover:border-[var(--portfolio-border-strong)]",
 
   outline:
     "border border-text-primary text-text-primary hover:bg-text-primary hover:text-background",
@@ -58,7 +58,7 @@ export function IconButton({
         shrink-0
         items-center
         justify-center
-        rounded-full
+        rounded-control
         font-sans
         transition-opacity
         duration-200

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#e9e9f1"/>
+  <text x="72" y="74" fill="#77758e" font-family="Arial,sans-serif" font-size="17" letter-spacing="5">INDEPENDENT DESIGN STUDY · 2026</text>
+  <text x="72" y="176" fill="#29283a" font-family="Georgia,serif" font-size="76">Less busywork.</text>
+  <text x="72" y="258" fill="#29283a" font-family="Georgia,serif" font-size="76" font-style="italic">More momentum.</text>
+  <text x="72" y="308" fill="#77758e" font-family="Arial,sans-serif" font-size="16" letter-spacing="3">SAAS PRODUCT DESIGN · CONCEPT</text>
+  <rect x="72" y="348" width="1056" height="362" rx="20" fill="#fff"/>
+  <rect x="72" y="348" width="206" height="362" rx="20" fill="#25243a"/>
+  <circle cx="110" cy="394" r="16" fill="#e30613"/>
+  <text x="139" y="401" fill="#fff" font-family="Arial,sans-serif" font-size="19" font-weight="700">orbit</text>
+  <rect x="97" y="441" width="154" height="39" rx="10" fill="#39384e"/>
+  <text x="117" y="466" fill="#fff" font-family="Arial,sans-serif" font-size="14">Overview</text>
+  <text x="117" y="517" fill="#a5a4b8" font-family="Arial,sans-serif" font-size="14">Projects</text>
+  <text x="117" y="559" fill="#a5a4b8" font-family="Arial,sans-serif" font-size="14">Team</text>
+  <text x="117" y="601" fill="#a5a4b8" font-family="Arial,sans-serif" font-size="14">Reports</text>
+  <text x="311" y="397" fill="#25243a" font-family="Arial,sans-serif" font-size="22" font-weight="700">Good morning, team</text>
+  <text x="311" y="424" fill="#89889a" font-family="Arial,sans-serif" font-size="14">A clear view of what is moving this week.</text>
+  <rect x="311" y="453" width="230" height="92" rx="13" fill="#f5f4fa"/>
+  <text x="332" y="483" fill="#89889a" font-family="Arial,sans-serif" font-size="13">ACTIVE PROJECTS</text>
+  <text x="332" y="525" fill="#25243a" font-family="Arial,sans-serif" font-size="32" font-weight="700">Workspace</text>
+  <rect x="557" y="453" width="230" height="92" rx="13" fill="#f5f4fa"/>
+  <text x="578" y="483" fill="#89889a" font-family="Arial,sans-serif" font-size="13">NEXT UP</text>
+  <text x="578" y="525" fill="#25243a" font-family="Arial,sans-serif" font-size="27" font-weight="700">Team review</text>
+  <rect x="803" y="453" width="292" height="92" rx="13" fill="#fff0eb"/>
+  <text x="824" y="483" fill="#a78277" font-family="Arial,sans-serif" font-size="13">FOCUS</text>
+  <text x="824" y="525" fill="#742f27" font-family="Arial,sans-serif" font-size="27" font-weight="700">One thing at a time</text>
+  <rect x="311" y="566" width="784" height="110" rx="13" fill="#f8f8fb"/>
+  <text x="336" y="604" fill="#25243a" font-family="Arial,sans-serif" font-size="16" font-weight="700">A calmer operations space</text>
+  <text x="336" y="636" fill="#89889a" font-family="Arial,sans-serif" font-size="14">Tasks, people and progress in one considered view.</text>
+  <text x="72" y="762" fill="#77758e" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">CONCEPT PROJECT · NOT CLIENT WORK</text>
+</svg>

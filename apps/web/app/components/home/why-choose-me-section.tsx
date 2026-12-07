@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -107,9 +108,6 @@ export function WhyChooseMeSection() {
         const reasonsBlock = section.querySelector(
           "[data-why-reasons]"
         );
-        const reasonsLabel = section.querySelector(
-          "[data-why-reasons-label]"
-        );
         const reasonCards = Array.from(
           section.querySelectorAll("[data-why-reason]")
         );
@@ -132,7 +130,6 @@ export function WhyChooseMeSection() {
           description,
           cta,
           statisticsBlock,
-          reasonsLabel,
           bottomStatement,
         ].filter((target): target is Element => target !== null);
 
@@ -297,21 +294,6 @@ export function WhyChooseMeSection() {
         // Reasons
 
         if (reasonsBlock) {
-          if (reasonsLabel) {
-            gsap.to(reasonsLabel, {
-              opacity: 1,
-              y: 0,
-              duration: 0.65,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: reasonsBlock,
-                start: "top 82%",
-                end: "bottom 30%",
-                toggleActions: "play none none none",
-              },
-            });
-          }
-
           if (reasonCards.length > 0) {
             gsap.to(reasonCards, {
               opacity: 1,
@@ -385,14 +367,10 @@ export function WhyChooseMeSection() {
       className="
         relative
         overflow-hidden
-        bg-[var(--portfolio-background)]
-        px-4
-        py-[var(--portfolio-space-13)]
+        portfolio-section
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
-        sm:px-6
-        lg:px-8
       "
     >
       {/* Grid */}
@@ -412,7 +390,7 @@ export function WhyChooseMeSection() {
 
       {/* Container */}
 
-      <div className="relative mx-auto max-w-[1320px]">
+      <div className="portfolio-container-wide relative">
         {/* Header */}
 
         <div
@@ -420,7 +398,7 @@ export function WhyChooseMeSection() {
           className="
             grid
             grid-cols-1
-            gap-8
+            gap-6
             lg:grid-cols-[1.1fr_0.9fr]
             lg:items-end
           "
@@ -450,9 +428,6 @@ export function WhyChooseMeSection() {
                 shadow-[0_3px_12px_rgba(0,0,0,0.025)]
                 transition-colors
                 duration-[var(--portfolio-motion-normal)]
-                dark:border-white/[0.08]
-                dark:bg-white/[0.035]
-                dark:shadow-none
               "
             >
               <span
@@ -497,7 +472,7 @@ export function WhyChooseMeSection() {
             <h2
               data-why-title
               className="
-                mt-6
+                mt-5
                 max-w-[760px]
                 font-display
                 text-[clamp(2.8rem,6vw,5.5rem)]
@@ -538,32 +513,19 @@ export function WhyChooseMeSection() {
               useful, coherent and memorable.
             </p>
 
-            <a
+            <Link
               data-why-cta
               data-cursor="magnetic"
               href="/#contact"
-              className="
-                group
-                mt-6
-                inline-flex
-                items-center
-                gap-2
-                font-display
-                text-[13px]
-                font-medium
-                tracking-[-0.01em]
-                text-[var(--portfolio-text-primary)]
-                transition-colors
-                duration-[var(--portfolio-motion-fast)]
-                hover:text-[var(--portfolio-accent)]
-              "
+              className="why-choose-cta group mt-5"
             >
               <span>Let&apos;s discuss your project</span>
 
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}
-                size={15}
-                strokeWidth={1.8}
+                size={16}
+                strokeWidth={1.7}
+                aria-hidden="true"
                 color="var(--portfolio-accent)"
                 className="
                   transition-transform
@@ -572,7 +534,7 @@ export function WhyChooseMeSection() {
                   group-hover:translate-x-[1px]
                 "
               />
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -581,49 +543,41 @@ export function WhyChooseMeSection() {
         <div
           data-why-statistics
           className="
-            mt-16
+            mt-10
             grid
             grid-cols-2
-            border-y
-            border-[var(--portfolio-border)]
+            gap-3
             transition-colors
             duration-[var(--portfolio-motion-normal)]
             md:grid-cols-4
-            dark:border-white/[0.08]
+            md:gap-4
           "
         >
-          {statistics.map((stat, index) => (
+          {statistics.map((stat) => (
             <div
               key={stat.label}
               data-why-stat
-              className={`
+              className="
+                portfolio-paper-card
                 group
                 relative
+                overflow-hidden
+                rounded-[var(--portfolio-radius-lg)]
+                border
+                border-[var(--portfolio-border)]
+                bg-[var(--portfolio-surface)]
                 px-4
-                py-8
-                transition-colors
+                py-6
+                shadow-[0_1px_2px_rgba(0,0,0,0.03)]
+                transition-all
                 duration-[var(--portfolio-motion-normal)]
-                hover:bg-black/[0.025]
-                dark:hover:bg-white/[0.025]
+                hover:-translate-y-[2px]
+                hover:border-[var(--portfolio-border-strong)]
+                hover:shadow-[0_18px_44px_rgba(0,0,0,0.05)]
                 sm:px-6
-                sm:py-10
-                lg:px-8
-                ${
-                  index !== statistics.length - 1
-                    ? "border-r border-[var(--portfolio-border)] dark:border-white/[0.08]"
-                    : ""
-                }
-                ${
-                  index === 1
-                    ? "border-b border-[var(--portfolio-border)] dark:border-white/[0.08] md:border-b-0"
-                    : ""
-                }
-                ${
-                  index === 2
-                    ? "border-b border-[var(--portfolio-border)] dark:border-white/[0.08] md:border-b-0"
-                    : ""
-                }
-              `}
+                sm:py-7
+                lg:px-7
+              "
             >
               {/* Number */}
 
@@ -707,42 +661,7 @@ export function WhyChooseMeSection() {
 
         {/* Reasons */}
 
-        <div data-why-reasons className="mt-16">
-          {/* Section label */}
-
-          <div
-            data-why-reasons-label
-            className="
-              mb-8
-              flex
-              items-center
-              justify-between
-            "
-          >
-            <p
-              className="
-                font-display
-                text-[12px]
-                font-medium
-                uppercase
-                tracking-[0.08em]
-                text-[var(--portfolio-text-muted)]
-              "
-            >
-              What you can expect
-            </p>
-
-            <span
-              aria-hidden="true"
-              className="
-                ml-5
-                h-px
-                flex-1
-                bg-[var(--portfolio-border)]
-              "
-            />
-          </div>
-
+        <div data-why-reasons className="mt-10">
           {/* Cards */}
 
           <div
@@ -759,6 +678,7 @@ export function WhyChooseMeSection() {
                 data-why-reason
                 data-cursor="view"
                 className="
+                  portfolio-paper-card
                   group
                   relative
                   overflow-hidden
@@ -766,18 +686,14 @@ export function WhyChooseMeSection() {
                   border
                   border-[var(--portfolio-border)]
                   bg-[var(--portfolio-surface)]
-                  p-6
+                  p-5
+                  shadow-[0_1px_2px_rgba(0,0,0,0.03)]
                   transition-all
                   duration-[var(--portfolio-motion-normal)]
                   hover:-translate-y-[3px]
-                  hover:border-black/[0.12]
+                  hover:border-[var(--portfolio-border-strong)]
                   hover:shadow-[0_20px_50px_rgba(0,0,0,0.055)]
-                  dark:border-white/[0.08]
-                  dark:bg-white/[0.025]
-                  dark:hover:border-white/[0.14]
-                  dark:hover:bg-white/[0.045]
-                  dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.2)]
-                  sm:p-7
+                  sm:p-6
                 "
               >
                 {/* Top */}
@@ -803,8 +719,6 @@ export function WhyChooseMeSection() {
                       text-[var(--portfolio-text-primary)]
                       transition-colors
                       duration-[var(--portfolio-motion-normal)]
-                      dark:border-white/[0.08]
-                      dark:bg-white/[0.035]
                     "
                   >
                     <HugeiconsIcon
@@ -828,7 +742,7 @@ export function WhyChooseMeSection() {
 
                 {/* Content */}
 
-                <div className="mt-10">
+                <div className="mt-7">
                   <h3
                     className="
                       font-display
@@ -844,7 +758,7 @@ export function WhyChooseMeSection() {
 
                   <p
                     className="
-                      mt-4
+                      mt-3
                       font-body
                       text-[14px]
                       leading-[1.6]
@@ -859,14 +773,10 @@ export function WhyChooseMeSection() {
 
                 <div
                   className="
-                    mt-8
+                    mt-6
                     flex
                     items-center
                     justify-between
-                    border-t
-                    border-[var(--portfolio-border)]
-                    pt-5
-                    dark:border-white/[0.08]
                   "
                 >
                   <span
@@ -906,17 +816,13 @@ export function WhyChooseMeSection() {
         <div
           data-why-bottom
           className="
-            mt-16
+            mt-10
             flex
             flex-col
             gap-5
-            border-t
-            border-[var(--portfolio-border)]
-            pt-8
             sm:flex-row
             sm:items-center
             sm:justify-between
-            dark:border-white/[0.08]
           "
         >
           <p

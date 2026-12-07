@@ -135,7 +135,8 @@ export function ProjectOverview({
           {
             opacity: 1,
             y: 0,
-            clipPath: "inset(0 0 0% 0)",
+            clipPath: "inset(-10% 0% -30% 0%)",
+            clearProps: "clipPath",
             duration: 0.9,
             ease: "power4.out",
           },
@@ -238,9 +239,9 @@ export function ProjectOverview({
         transition-colors
         duration-[var(--portfolio-motion-normal)]
         sm:px-8
-        sm:py-24
+        sm:py-16
         lg:px-16
-        lg:py-32
+        lg:py-20
       "
     >
       <div className="mx-auto max-w-[1200px]">
@@ -332,6 +333,7 @@ export function ProjectOverview({
           <article
             data-overview-card
             className="
+              portfolio-paper-card
               bg-[var(--portfolio-background)]
               p-7
               sm:p-9
@@ -407,6 +409,7 @@ export function ProjectOverview({
           <article
             data-overview-card
             className="
+              portfolio-paper-card
               bg-[var(--portfolio-background)]
               p-7
               sm:p-9
@@ -482,6 +485,7 @@ export function ProjectOverview({
           <article
             data-overview-card
             className="
+              portfolio-paper-card
               bg-[var(--portfolio-background)]
               p-7
               sm:p-9

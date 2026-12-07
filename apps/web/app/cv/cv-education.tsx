@@ -153,6 +153,7 @@ export function CVEducation() {
             <article
               key={`${item.degree}-${item.period}`}
               className="
+                portfolio-paper-card
                 group
                 relative
                 overflow-hidden
@@ -405,6 +406,7 @@ export function CVEducation() {
         ===================================================== */}
         <div
           className="
+            portfolio-paper-card
             mt-10
             rounded-[var(--portfolio-radius-lg)]
             border

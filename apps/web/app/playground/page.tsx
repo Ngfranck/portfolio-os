@@ -32,7 +32,7 @@ export default function PlaygroundPage() {
             size="body-lg"
             className="mt-6 max-w-2xl text-text-secondary"
           >
-            A visual showcase of the portfolio's design system.
+            A visual showcase of the portfolio&apos;s design system.
           </Text>
 
         </Container>
@@ -121,20 +121,6 @@ export default function PlaygroundPage() {
                 We create digital experiences, visual identities and
                 interfaces that combine clarity, strategy and emotion.
               </Text>
-            </div>
-
-
-            <div>
-              <Text
-                size="caption"
-                className="mb-4 text-text-muted"
-              >
-                SIGNATURE
-              </Text>
-
-              <p className="font-signature text-5xl">
-                Signature
-              </p>
             </div>
 
           </div>

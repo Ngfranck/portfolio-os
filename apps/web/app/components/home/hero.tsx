@@ -13,7 +13,6 @@ gsap.registerPlugin(ScrollTrigger);
 type HeroProps = {
   siteName: string;
   ownerName: string | null;
-  siteTagline: string | null;
   siteDescription: string | null;
   isAvailableForProjects: boolean;
 };
@@ -21,7 +20,6 @@ type HeroProps = {
 export function Hero({
   siteName,
   ownerName,
-  siteTagline,
   siteDescription,
   isAvailableForProjects,
 }: HeroProps) {
@@ -175,7 +173,8 @@ export function Hero({
               {
                 opacity: 1,
                 y: 0,
-                clipPath: "inset(0% 0% 0% 0%)",
+                clipPath: "inset(-10% 0% -30% 0%)",
+                clearProps: "clipPath",
                 duration: 1.15,
               },
               0.55
@@ -353,11 +352,6 @@ export function Hero({
   );
 
   const displayName = ownerName?.trim() || siteName;
-  const nameParts = displayName.split(/\s+/);
-  const highlightedNamePart = nameParts.pop() ?? displayName;
-  const namePrefix = nameParts.join(" ");
-  const displayTagline = siteTagline?.trim() || "Web & Brand Designer";
-
   const displayDescription =
     siteDescription?.trim() ||
     "I design distinctive brand identities, intuitive interfaces and thoughtful digital experiences that turn complex ideas into clear, memorable products.";
@@ -557,26 +551,13 @@ export function Hero({
           mx-auto flex flex-1
           w-full max-w-[1800px]
           flex-col justify-end
-          px-5 pb-10 pt-6
-          sm:px-8 sm:pb-12 sm:pt-8
+          px-5 pb-12 pt-6
+          sm:px-8 sm:pb-16 sm:pt-8
           md:pt-10
-          lg:min-h-[100svh] lg:px-12 lg:pb-14 lg:pt-28
+          lg:min-h-[100svh] lg:px-12 lg:pb-20 lg:pt-28
           xl:px-16
         "
       >
-        {/* SIGNATURE SUPÉRIEURE */}
-
-        <div className="mb-auto flex items-center justify-between gap-4 pt-2">
-          <span className="font-body text-xs tracking-[0.18em] text-[var(--portfolio-text-muted)] uppercase">
-            Portfolio · Gonar.ui
-          </span>
-
-          <span className="flex items-center gap-2 font-body text-xs text-[var(--portfolio-text-secondary)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--portfolio-accent)]" />
-            Design with intention
-          </span>
-        </div>
-
         {/* INFORMATIONS ET NOM */}
 
         <div
@@ -603,24 +584,18 @@ export function Hero({
                 max-w-full
                 break-words
                 font-display
-                text-h1
+                text-[clamp(2.75rem,11vw,4.75rem)]
                 font-semibold
-                leading-[0.95]
-                tracking-[-0.055em]
+                leading-[0.9]
+                tracking-[-0.06em]
                 text-[var(--portfolio-text-primary)]
                 will-change-[transform,opacity,clip-path]
+                lg:text-[clamp(3.75rem,6.2vw,7.5rem)]
                 lg:whitespace-nowrap
               "
             >
-              {namePrefix && `${namePrefix} `}
-              <span className="text-[var(--portfolio-accent)]">
-                {highlightedNamePart}
-              </span>
+              {displayName}
             </h1>
-
-            <p className="mt-4 max-w-xl font-signature text-sm leading-relaxed text-[var(--portfolio-text-secondary)] sm:text-base">
-              {displayTagline}
-            </p>
           </div>
 
           {/* PRÉSENTATION ET ACTIONS */}
@@ -746,31 +721,6 @@ export function Hero({
           </div>
         </div>
 
-        {/* PIED DU HERO */}
-
-        <div
-          className="
-            mt-10 flex items-center justify-between gap-4
-            border-t border-[var(--portfolio-border)]
-            pt-4
-          "
-        >
-          <span className="font-body text-[10px] tracking-[0.12em] text-[var(--portfolio-text-muted)] uppercase sm:text-xs">
-            UX/UI · Brand identity · Digital
-          </span>
-
-          <a
-            href="#projects"
-            className="
-              font-body text-xs
-              text-[var(--portfolio-text-secondary)]
-              transition-colors
-              hover:text-[var(--portfolio-accent)]
-            "
-          >
-            Explorer ↓
-          </a>
-        </div>
       </div>
     </section>
   );

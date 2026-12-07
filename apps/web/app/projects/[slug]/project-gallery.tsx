@@ -108,7 +108,8 @@ export function ProjectGallery({
           {
             opacity: 1,
             y: 0,
-            clipPath: "inset(0 0 0% 0)",
+            clipPath: "inset(-10% 0% -30% 0%)",
+            clearProps: "clipPath",
             duration: 0.9,
             ease: "power4.out",
           },
@@ -214,14 +215,14 @@ export function ProjectGallery({
         border-[var(--portfolio-border)]
         bg-[var(--portfolio-background)]
         px-5
-        py-24
+        py-14
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
         sm:px-8
-        sm:py-28
+        sm:py-16
         lg:px-16
-        lg:py-36
+        lg:py-20
       "
     >
       <div className="mx-auto max-w-[1320px]">

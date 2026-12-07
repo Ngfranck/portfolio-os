@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { JsonLd } from "./components/seo/JsonLd";
 
 import { ThemeProvider } from "./components/theme/theme-provider";
+import { LocaleProvider } from "./components/i18n/locale-provider";
 
 import { Navigation } from "./components/home";
 
@@ -65,12 +66,6 @@ const sfProDisplay = localFont({
     },
   ],
   variable: "--font-sf-pro-display",
-  display: "swap",
-});
-
-const signatrue = localFont({
-  src: "./fonts/Signatrue.woff2",
-  variable: "--font-signatrue",
   display: "swap",
 });
 
@@ -156,7 +151,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${sfProDisplay.variable} ${signatrue.variable}`}
+        className={`${sfProDisplay.variable}`}
       >
         <JsonLd
           data={{
@@ -187,11 +182,13 @@ export default function RootLayout({
         />
 
         <ThemeProvider>
-          <PageScrollManager />
-          <PageLoader />
-          <Navigation />
-          <CustomCursor />
-          {children}
+          <LocaleProvider>
+            <PageScrollManager />
+            <PageLoader />
+            <Navigation />
+            <CustomCursor />
+            {children}
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

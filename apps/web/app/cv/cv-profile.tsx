@@ -9,6 +9,7 @@ export function CVProfile() {
   return (
     <section
       className="
+        portfolio-paper-card
         relative
         overflow-hidden
         rounded-[var(--portfolio-radius-lg)]

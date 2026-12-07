@@ -27,9 +27,9 @@ type GalleryGridProps = {
 };
 
 /* =========================================================
-   MASONRY (style Pinterest)
-   Chaque carte garde un ratio lié à son format, ce qui crée
-   des hauteurs variables et un flux en colonnes compact.
+   Gallery hand
+   Une grille organisée comme une main de cartes: formats
+   cohérents, écarts réguliers et légère variation du rythme.
    ========================================================= */
 
 const ASPECT_CLASSES: Record<GalleryLayout, string> = {
@@ -42,11 +42,11 @@ const COLUMNS_CLASSES: Record<
   NonNullable<GalleryGridProps["variant"]>,
   string
 > = {
-  section: "columns-2 md:columns-3",
-  page: "columns-2 md:columns-3",
+  section: "grid grid-cols-2 md:grid-cols-3",
+  page: "grid grid-cols-2 md:grid-cols-3",
 };
 
-const PAGE_WIDE_COLUMNS = "lg:columns-4";
+const PAGE_WIDE_COLUMNS = "lg:grid-cols-4";
 
 function GalleryCardContent({
   item,
@@ -57,7 +57,7 @@ function GalleryCardContent({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[1.35rem] bg-[#d9d8d3] ${
+      className={`relative overflow-hidden rounded-[1.35rem] bg-[#d9d8d3] shadow-[0_18px_45px_-34px_rgba(0,0,0,0.28)] ${
         ASPECT_CLASSES[item.layout] ?? ASPECT_CLASSES.PORTRAIT
       }`}
     >
@@ -171,7 +171,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
         ref={gridRef}
         className={`${COLUMNS_CLASSES[variant]} ${
           variant === "page" && items.length >= 7 ? PAGE_WIDE_COLUMNS : ""
-        } gap-3 sm:gap-4 lg:gap-5`}
+        } items-start gap-3 pb-4 sm:gap-5 sm:pb-6 lg:gap-6`}
       >
         {items.map((item, index) => {
           const linkClasses =
@@ -181,7 +181,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
             <article
               key={item.id}
               data-gallery-card
-              className="group relative mb-3 break-inside-avoid sm:mb-4 lg:mb-5"
+              className="gallery-hand-card group relative"
             >
               <div className="relative">
                 <GalleryCardContent item={item} index={index} />
@@ -223,7 +223,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
           <aside
             data-gallery-card
             aria-label="About this visual archive"
-            className="relative mb-3 flex break-inside-avoid flex-col justify-between gap-14 overflow-hidden rounded-[1.35rem] bg-[#111] p-6 text-white sm:mb-4 sm:p-7 lg:mb-5"
+            className="gallery-hand-card relative flex flex-col justify-between gap-14 overflow-hidden rounded-[1.35rem] bg-[#111] p-6 text-white sm:p-7"
           >
             <span
               aria-hidden="true"
@@ -267,7 +267,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
               autoFocus
               aria-label="Close image preview"
               onClick={() => setPreview(null)}
-              className="absolute -right-2 -top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl leading-none text-[#111] shadow-lg sm:-right-3 sm:-top-3"
+              className="absolute -right-2 -top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--portfolio-surface)] text-2xl leading-none text-[var(--portfolio-text-primary)] shadow-lg sm:-right-3 sm:-top-3"
             >
               ×
             </button>

@@ -106,7 +106,8 @@ export function ProjectCTA() {
           {
             opacity: 1,
             y: 0,
-            clipPath: "inset(0 0 0% 0)",
+            clipPath: "inset(-10% 0% -30% 0%)",
+            clearProps: "clipPath",
             duration: 1,
             ease: "power4.out",
           },
@@ -180,14 +181,14 @@ export function ProjectCTA() {
         border-[var(--portfolio-border)]
         bg-[var(--portfolio-background)]
         px-5
-        py-28
+        py-16
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
         sm:px-8
-        sm:py-36
+        sm:py-20
         lg:px-12
-        lg:py-44
+        lg:py-24
       "
     >
       {/* =====================================================
