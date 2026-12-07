@@ -26,7 +26,7 @@ export default async function GalleryPage() {
 
   return (
     <main className="min-h-screen">
-      <header className="mx-auto w-full max-w-[1440px] px-5 pb-10 pt-36 sm:px-8 sm:pb-12 sm:pt-44 lg:px-12 lg:pt-52">
+      <header className="mx-auto w-full max-w-[1440px] px-5 pb-8 pt-28 sm:px-8 sm:pb-10 sm:pt-32 lg:px-12 lg:pt-36">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-16">
           <div>
             <p className="mb-5 flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.18em] text-[var(--portfolio-accent)]">
@@ -53,7 +53,7 @@ export default async function GalleryPage() {
 
       <section
         aria-label="Published gallery works"
-        className="mx-auto w-full max-w-[1440px] px-5 pb-28 sm:px-8 sm:pb-36 lg:px-12"
+        className="mx-auto w-full max-w-[1440px] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12"
       >
         {items.length > 0 ? (
           <GalleryGrid items={items} />

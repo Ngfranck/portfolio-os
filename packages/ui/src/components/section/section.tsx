@@ -12,7 +12,7 @@ export function Section({
 }: SectionProps) {
   return (
     <section
-      className={`w-full py-24 ${className}`}
+      className={`w-full py-[var(--portfolio-section-block)] sm:py-[var(--portfolio-section-block-sm)] lg:py-[var(--portfolio-section-block-lg)] ${className}`}
       {...props}
     >
       {children}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,6 +12,7 @@ import {
   ArrowUpRight01Icon,
   ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
+import { useLocale } from "./i18n/locale-provider";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,6 +24,7 @@ export type ProjectsSectionProject = {
   description: string;
   shortDescription: string;
   image: string;
+  images: string[];
   services: string[];
   featured?: boolean;
 };
@@ -35,6 +37,18 @@ export function ProjectsSection({
   projects,
 }: ProjectsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const { locale } = useLocale();
+  const activeProjectRef = useRef(0);
+  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+  const featuredProjects = projects;
+  const projectStorySlides = featuredProjects.flatMap((project, projectIndex) => {
+    const images = Array.from(
+      new Set([project.image, ...project.images].filter(Boolean)),
+    );
+    return images.map((image) => ({ projectIndex, image }));
+  });
+  const activeVisualRef = useRef(0);
+  const [activeVisualIndex, setActiveVisualIndex] = useState(0);
 
   useGSAP(
     () => {
@@ -72,6 +86,42 @@ export function ProjectsSection({
       const projectCards = section.querySelectorAll(
         "[data-project-card]",
       );
+      const projectStory = section.querySelector<HTMLElement>(
+        "[data-project-story]",
+      );
+
+      if (
+        projectStory &&
+        projectStorySlides.length > 1 &&
+        window.matchMedia("(min-width: 1024px)").matches
+      ) {
+        ScrollTrigger.create({
+          id: "portfolio-project-story",
+          trigger: projectStory,
+          start: "top top+=100",
+          end: () =>
+            `+=${window.innerHeight * (projectStorySlides.length - 1)}`,
+          pin: true,
+          scrub: 0.75,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (trigger) => {
+            const nextVisual = Math.round(
+              trigger.progress * (projectStorySlides.length - 1),
+            );
+            if (activeVisualRef.current !== nextVisual) {
+              activeVisualRef.current = nextVisual;
+              setActiveVisualIndex(nextVisual);
+            }
+            const nextProject =
+              projectStorySlides[nextVisual]?.projectIndex ?? 0;
+            if (activeProjectRef.current !== nextProject) {
+              activeProjectRef.current = nextProject;
+              setActiveProjectIndex(nextProject);
+            }
+          },
+        });
+      }
 
       /* =====================================================
        * INITIAL STATES
@@ -283,9 +333,30 @@ export function ProjectsSection({
     },
   );
 
-  const featuredProjects = projects.filter(
-    (project) => project.featured,
-  );
+  const activeProject = featuredProjects[activeProjectIndex];
+  const activeVisual = projectStorySlides[activeVisualIndex];
+
+  const navigateToVisual = (index: number) => {
+    const trigger = ScrollTrigger.getById("portfolio-project-story");
+    const slide = projectStorySlides[index];
+    if (!slide) return;
+
+    if (!trigger) {
+      activeVisualRef.current = index;
+      activeProjectRef.current = slide.projectIndex;
+      setActiveVisualIndex(index);
+      setActiveProjectIndex(slide.projectIndex);
+      return;
+    }
+
+    window.scrollTo({
+      top:
+        trigger.start +
+        ((trigger.end - trigger.start) * index) /
+          (projectStorySlides.length - 1),
+      behavior: "smooth",
+    });
+  };
 
   return (
     <section
@@ -293,8 +364,7 @@ export function ProjectsSection({
       id="projects"
       className="
         relative
-        overflow-hidden
-        bg-[var(--portfolio-surface)]
+        bg-[var(--portfolio-background)]
         px-4
         py-[var(--portfolio-space-7)]
         text-[var(--portfolio-text-primary)]
@@ -305,12 +375,16 @@ export function ProjectsSection({
       "
     >
       <div className="mx-auto max-w-[1320px]">
-        {/* =====================================================
-            HEADER
-        ===================================================== */}
+      <div data-projects-stage>
+      {/* =====================================================
+          HEADER
+      ===================================================== */}
 
-        <div
-          className="
+      <div
+        className="projects-scroll-header"
+      >
+      <div
+        className="
             flex
             flex-col
             gap-8
@@ -399,7 +473,7 @@ export function ProjectsSection({
               "
             >
               <span className="text-[var(--portfolio-text-primary)]">
-                Selected
+                {locale === "en" ? "Selected" : "Projets"}
               </span>{" "}
               <span
                 className="
@@ -407,7 +481,7 @@ export function ProjectsSection({
                   text-[var(--portfolio-text-muted)]
                 "
               >
-                Projects
+                {locale === "en" ? "Projects" : "sélectionnés"}
               </span>
             </h2>
 
@@ -484,19 +558,102 @@ export function ProjectsSection({
             />
           </Link>
         </div>
+        </div>
+
+        {activeProject && (
+          <div data-project-story className="project-scroll-showcase">
+            <div className="project-scroll-copy">
+              <div className="project-scroll-counter">
+                <span>{String(activeProjectIndex + 1).padStart(2, "0")}</span>
+                <span aria-hidden="true">/</span>
+                <span>{String(featuredProjects.length).padStart(2, "0")}</span>
+                <span className="project-scroll-category">
+                  {activeProject.category}
+                </span>
+              </div>
+
+              <div className="project-scroll-copy-content" key={activeProject.slug}>
+                <h3>{activeProject.title}</h3>
+                <p>{activeProject.description}</p>
+                <div className="project-scroll-services">
+                  {activeProject.services.map((service) => (
+                    <span key={service}>{service}</span>
+                  ))}
+                </div>
+                <Link
+                  href={`/projects/${activeProject.slug}`}
+                  className="project-scroll-link"
+                >
+                  <span>{locale === "en" ? "View case study" : "Voir l’étude de cas"}</span>
+                  <HugeiconsIcon
+                    icon={ArrowUpRight01Icon}
+                    size={16}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+
+              {projectStorySlides.length > 1 && (
+                <nav className="project-scroll-index" aria-label="Featured projects">
+                  {projectStorySlides.map((slide, index) => (
+                    <button
+                      key={`${featuredProjects[slide.projectIndex].slug}-${index}`}
+                      type="button"
+                      aria-current={activeVisualIndex === index ? "step" : undefined}
+                      aria-label={`${locale === "en" ? "Go to visual" : "Aller au visuel"} ${index + 1} ${locale === "en" ? "for" : "du projet"}: ${featuredProjects[slide.projectIndex].title}`}
+                      onClick={() => navigateToVisual(index)}
+                    >
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                      <span>
+                        {featuredProjects.length === 1
+                          ? `${locale === "en" ? "Visual" : "Visuel"} ${String(index + 1).padStart(2, "0")}`
+                          : featuredProjects[slide.projectIndex].title}
+                      </span>
+                    </button>
+                  ))}
+                </nav>
+              )}
+            </div>
+
+            <Link
+              href={`/projects/${activeProject.slug}`}
+              className="project-scroll-visual"
+              aria-label={`${locale === "en" ? "View project" : "Voir le projet"}: ${activeProject.title}`}
+            >
+              <img
+                key={`${activeProject.slug}-${activeVisualIndex}`}
+                src={activeVisual?.image ?? activeProject.image}
+                alt={`${activeProject.title} — ${activeProject.category}`}
+              />
+              <span className="project-scroll-visual-index">
+                {String(activeProjectIndex + 1).padStart(2, "0")}
+              </span>
+              <span className="project-scroll-visual-arrow" aria-hidden="true">
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size={20} />
+              </span>
+            </Link>
+          </div>
+        )}
 
         {/* =====================================================
             PROJECT GRID
         ===================================================== */}
 
         <div
-          className="
+          data-projects-track
+          aria-label="Featured projects"
+          className={`
             mt-14
-            grid
-            grid-cols-1
+            flex
             gap-5
-            md:grid-cols-2
-          "
+            snap-x
+            snap-mandatory
+            overflow-x-auto
+            scrollbar-none
+            pb-5
+            ${featuredProjects.length === 1 ? "justify-center" : ""}
+          `}
         >
           {featuredProjects.map((project, index) => (
             <Link
@@ -507,23 +664,34 @@ export function ProjectsSection({
               className="
                 group
                 block
+                min-w-[88%]
+                snap-start
+                shrink-0
                 focus:outline-none
                 will-change-transform
+                md:min-w-[70%]
+                lg:min-w-[56%]
+                lg:max-w-[780px]
               "
             >
               <article
                 className="
+                  portfolio-paper-card
                   relative
                   overflow-hidden
-                  rounded-[var(--portfolio-radius-lg)]
+                  rounded-[28px]
                   border
-                  border-[var(--portfolio-background)]
+                  border-[var(--portfolio-border)]
                   bg-[var(--portfolio-surface)]
+                  shadow-[0_10px_40px_rgba(0,0,0,0.06)]
+                  ring-1
+                  ring-inset
+                  ring-white/[0.08]
                   transition-all
                   duration-[var(--portfolio-motion-normal)]
                   hover:-translate-y-[3px]
-                  hover:border-[var(--portfolio-border)]
-                  hover:shadow-[0_24px_60px_rgba(0,0,0,0.07)]
+                  hover:border-[var(--portfolio-border-strong)]
+                  hover:shadow-[0_24px_60px_rgba(0,0,0,0.1)]
                 "
               >
                 {/* =================================================
@@ -534,6 +702,7 @@ export function ProjectsSection({
                   className="
                     relative
                     aspect-[16/10]
+                    lg:aspect-[16/8]
                     overflow-hidden
                     bg-[var(--portfolio-surface-soft)]
                   "
@@ -541,7 +710,7 @@ export function ProjectsSection({
                   <img
                     data-project-image
                     src={project.image}
-                    alt={`${project.title} ${project.category} portfolio project`}
+                    alt={`${project.title} — ${project.category}`}
                     className="
                       absolute
                       inset-0
@@ -556,18 +725,35 @@ export function ProjectsSection({
                     "
                   />
 
-                  {/* IMAGE OVERLAY */}
+                  {/* SUBTLE IMAGE OVERLAY */}
 
                   <div
+                    aria-hidden="true"
                     className="
                       pointer-events-none
                       absolute
                       inset-0
                       bg-gradient-to-t
-                      from-black/25
-                      via-transparent
+                      from-black/20
+                      via-black/5
                       to-transparent
-                      opacity-70
+                      opacity-55
+                    "
+                  />
+
+                  {/* SUBTLE IMAGE HIGHLIGHT */}
+
+                  <div
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute
+                      inset-x-0
+                      top-0
+                      h-24
+                      bg-gradient-to-b
+                      from-white/10
+                      to-transparent
                     "
                   />
 
@@ -586,13 +772,14 @@ export function ProjectsSection({
                       justify-center
                       rounded-full
                       border
-                      border-white/20
-                      bg-black/20
+                      border-white/25
+                      bg-white/10
                       px-3
                       font-display
                       text-[11px]
                       font-medium
                       text-white
+                      shadow-[0_8px_24px_rgba(0,0,0,0.12)]
                       backdrop-blur-md
                       will-change-transform
                     "
@@ -614,8 +801,8 @@ export function ProjectsSection({
                       items-center
                       justify-center
                       rounded-full
-                      bg-white
-                      text-[#111111]
+                      bg-[var(--portfolio-surface)]
+                      text-[var(--portfolio-text-primary)]
                       opacity-0
                       shadow-[0_8px_25px_rgba(0,0,0,0.15)]
                       transition-all
@@ -759,6 +946,7 @@ export function ProjectsSection({
             </Link>
           ))}
         </div>
+      </div>
       </div>
     </section>
   );

@@ -131,7 +131,7 @@ export default async function ArticlesPage() {
                   text-[var(--portfolio-text-secondary)]
                 "
               >
-                & things I've learned.
+                & things I&apos;ve learned.
               </span>
             </h1>
 
@@ -216,6 +216,7 @@ export default async function ArticlesPage() {
               data-articles-featured-card
               data-cursor="view"
               className="
+                portfolio-paper-card
                 group
                 grid
                 overflow-hidden
@@ -515,6 +516,7 @@ export default async function ArticlesPage() {
                 data-articles-latest-card
                 data-cursor="view"
                 className="
+                  portfolio-paper-card
                   group
                   flex
                   flex-col

@@ -12,7 +12,9 @@ type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: Theme;
+  setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  cycleTheme: () => void;
 }
 
 const STORAGE_KEY = "portfolio-theme";
@@ -21,28 +23,35 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(
   undefined
 );
 
+const THEMES: Theme[] = ["light", "dark"];
+
 export function ThemeProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setThemeState] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem(STORAGE_KEY);
+    queueMicrotask(() => {
+      const savedTheme = localStorage.getItem(STORAGE_KEY);
 
-    if (savedTheme === "dark" || savedTheme === "light") {
-      setTheme(savedTheme);
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
+      if (
+        savedTheme === "dark" ||
+        savedTheme === "light"
+      ) {
+        setThemeState(savedTheme);
+      } else {
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches;
 
-      setTheme(prefersDark ? "dark" : "light");
-    }
+        setThemeState(prefersDark ? "dark" : "light");
+      }
 
-    setMounted(true);
+      setMounted(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -53,22 +62,34 @@ export function ThemeProvider({
     const root = document.documentElement;
 
     root.classList.toggle("dark", theme === "dark");
-    root.style.colorScheme = theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === "dark" ? "dark" : "light";
 
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme, mounted]);
 
+  function setTheme(next: Theme) {
+    setThemeState(next);
+  }
+
+  function cycleTheme() {
+    setThemeState((currentTheme) => {
+      const index = THEMES.indexOf(currentTheme);
+      return THEMES[(index + 1) % THEMES.length];
+    });
+  }
+
   function toggleTheme() {
-    setTheme((currentTheme) =>
-      currentTheme === "light" ? "dark" : "light"
-    );
+    cycleTheme();
   }
 
   return (
     <ThemeContext.Provider
       value={{
         theme,
+        setTheme,
         toggleTheme,
+        cycleTheme,
       }}
     >
       {children}

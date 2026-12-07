@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -411,19 +412,15 @@ export function TestimonialsSection({
       className="
         relative
         overflow-hidden
-        bg-[var(--portfolio-background)]
-        px-4
-        py-[var(--portfolio-space-7)]
+        portfolio-section
         text-[var(--portfolio-text-primary)]
-        sm:px-6
-        lg:px-8
       "
     >
       {/* =====================================================
           CONTAINER
       ===================================================== */}
 
-      <div className="mx-auto max-w-[1320px]">
+      <div className="portfolio-container-wide">
         {/* ===================================================
             HEADER
         =================================================== */}
@@ -446,8 +443,8 @@ export function TestimonialsSection({
               gap-2
               rounded-full
               border
-              border-black/[0.07]
-              bg-black/[0.025]
+              border-[var(--portfolio-border)]
+              bg-[var(--portfolio-surface)]
               px-3
               py-2
               font-display
@@ -455,8 +452,6 @@ export function TestimonialsSection({
               font-medium
               tracking-[-0.01em]
               text-[var(--portfolio-text-primary)]
-              dark:border-white/[0.08]
-              dark:bg-white/[0.025]
             "
           >
             <span
@@ -499,27 +494,20 @@ export function TestimonialsSection({
           <h2
             data-testimonials-title
             className="
-              mt-6
+              mt-5
               font-display
-              text-[clamp(2.7rem,6vw,5.2rem)]
+              text-[clamp(2.4rem,5.5vw,4.6rem)]
               font-semibold
-              leading-[0.94]
+              leading-[0.96]
               tracking-[var(--portfolio-tracking-display)]
+              text-[var(--portfolio-text-primary)]
             "
           >
             <span className="text-[var(--portfolio-text-primary)]">
               What clients say
             </span>
-
             <br />
-
-            <span
-              className="
-                font-normal
-                text-black/30
-                dark:text-white/30
-              "
-            >
+            <span className="font-normal text-[var(--portfolio-text-muted)]">
               about working with me
             </span>
           </h2>
@@ -530,7 +518,7 @@ export function TestimonialsSection({
             data-testimonials-description
             className="
               mx-auto
-              mt-6
+              mt-4
               max-w-[560px]
               font-body
               text-[15px]
@@ -552,13 +540,13 @@ export function TestimonialsSection({
           ref={carouselRef}
           data-testimonials-carousel
           className="
-            mt-16
+            mt-10
             flex
             snap-x
             snap-mandatory
             gap-4
             overflow-x-auto
-            pb-4
+            pb-3
             scrollbar-none
             lg:gap-5
           "
@@ -568,29 +556,27 @@ export function TestimonialsSection({
               key={testimonial.id}
               data-testimonial-card
               className="
+                portfolio-paper-card
                 group
                 relative
                 min-w-[88%]
                 snap-start
                 rounded-[var(--portfolio-radius-lg)]
                 border
-                border-black/[0.065]
-                bg-[#f8f8f8]
-                p-6
+                border-[var(--portfolio-border)]
+                bg-[var(--portfolio-surface)]
+                p-5
+                shadow-[0_1px_2px_rgba(0,0,0,0.03)]
                 transition-all
                 duration-[var(--portfolio-motion-normal)]
                 hover:-translate-y-[2px]
-                hover:border-black/[0.11]
-                hover:shadow-[0_20px_50px_rgba(0,0,0,0.055)]
-                dark:border-white/[0.08]
-                dark:bg-white/[0.025]
-                dark:hover:border-white/[0.14]
-                dark:hover:bg-white/[0.04]
-                dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.2)]
+                hover:border-[var(--portfolio-border-strong)]
+                hover:shadow-[0_18px_44px_rgba(0,0,0,0.06)]
+
                 sm:min-w-[65%]
                 md:min-w-[48%]
                 lg:min-w-[calc(33.333%-14px)]
-                sm:p-7
+                sm:p-6
               "
             >
               {/* QUOTE MARK */}
@@ -613,15 +599,15 @@ export function TestimonialsSection({
 
               <blockquote
                 className="
-                  mt-4
+                  mt-3
                   max-w-[520px]
                   font-display
-                  text-[18px]
+                  text-[17px]
                   font-medium
                   leading-[1.45]
                   tracking-[-0.025em]
                   text-[var(--portfolio-text-primary)]
-                  sm:text-[20px]
+                  sm:text-[19px]
                 "
               >
                 {testimonial.content}
@@ -631,11 +617,10 @@ export function TestimonialsSection({
 
               <div
                 className="
-                  my-8
+                  my-5
                   h-px
                   w-full
-                  bg-black/[0.07]
-                  dark:bg-white/[0.08]
+                  bg-[var(--portfolio-border)]
                 "
               />
 
@@ -663,7 +648,7 @@ export function TestimonialsSection({
     rounded-[14px]
     border
     border-black/[0.07]
-    bg-white
+    bg-[var(--portfolio-surface)]
     dark:border-white/[0.08]
     dark:bg-white/[0.06]
   "
@@ -729,7 +714,7 @@ export function TestimonialsSection({
           <div
             data-testimonials-controls
             className="
-              mt-7
+              mt-5
               flex
               items-center
               justify-between
@@ -784,12 +769,12 @@ export function TestimonialsSection({
                   rounded-full
                   border
                   border-black/[0.07]
-                  bg-white
+                  bg-[var(--portfolio-surface)]
                   text-[var(--portfolio-text-primary)]
                   transition-all
                   duration-200
                   hover:-translate-x-[2px]
-                  hover:border-black/[0.12]
+                  hover:border-[var(--portfolio-border)]
                   dark:border-white/[0.08]
                   dark:bg-white/[0.025]
                 "
@@ -811,12 +796,12 @@ export function TestimonialsSection({
                   rounded-full
                   border
                   border-black/[0.07]
-                  bg-white
+                  bg-[var(--portfolio-surface)]
                   text-[var(--portfolio-text-primary)]
                   transition-all
                   duration-200
                   hover:translate-x-[2px]
-                  hover:border-black/[0.12]
+                  hover:border-[var(--portfolio-border)]
                   dark:border-white/[0.08]
                   dark:bg-white/[0.025]
                 "
@@ -834,20 +819,22 @@ export function TestimonialsSection({
         <div
           data-testimonials-cta
           className="
+            portfolio-paper-card
             mx-auto
-            mt-16
+            mt-10
             flex
             max-w-[820px]
             flex-col
             gap-5
             rounded-[var(--portfolio-radius-lg)]
             border
-            border-black/[0.065]
-            bg-[#f8f8f8]
-            p-6
-            dark:border-white/[0.08]
-            dark:bg-white/[0.025]
-            sm:p-7
+            border-[var(--portfolio-border)]
+            bg-[var(--portfolio-surface)]
+            p-5
+            shadow-[0_1px_2px_rgba(0,0,0,0.03)]
+
+            dark:bg-[var(--portfolio-surface)]
+            sm:p-6
             md:flex-row
             md:items-center
             md:justify-between
@@ -893,7 +880,7 @@ export function TestimonialsSection({
             </p>
           </div>
 
-          <a
+          <Link
             data-testimonials-cta-button
             data-cursor="magnetic"
             href="/#contact"
@@ -921,7 +908,7 @@ export function TestimonialsSection({
             <span className="text-[var(--portfolio-accent)]">
               ↗
             </span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

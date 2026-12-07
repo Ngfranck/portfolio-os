@@ -127,7 +127,8 @@ export function ProjectResults({
           {
             opacity: 1,
             y: 0,
-            clipPath: "inset(0 0 0% 0)",
+            clipPath: "inset(-10% 0% -30% 0%)",
+            clearProps: "clipPath",
             duration: 0.9,
             ease: "power4.out",
           },
@@ -226,14 +227,14 @@ export function ProjectResults({
         border-[var(--portfolio-border)]
         bg-[var(--portfolio-background)]
         px-5
-        py-24
+        py-14
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
         sm:px-8
-        sm:py-28
+        sm:py-16
         lg:px-16
-        lg:py-36
+        lg:py-20
       "
     >
       {/* =====================================================
@@ -359,6 +360,7 @@ export function ProjectResults({
               key={`${index}-${result}`}
               data-results-card
               className="
+                portfolio-paper-card
                 relative
                 min-h-[180px]
                 overflow-hidden

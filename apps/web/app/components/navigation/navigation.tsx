@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowUpRight01Icon,
@@ -12,27 +15,45 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import { useTheme } from "../../components/theme/theme-provider";
+import { LanguageSwitcher } from "../i18n/language-switcher";
 
 const navigationItems = [
   {
-    label: "Projects",
+    label: "Work",
     href: "/#projects",
+    sectionId: "projects",
   },
   {
     label: "Services",
     href: "/#services",
+    sectionId: "services",
   },
   {
     label: "Gallery",
-    href: "/gallery",
+    href: "/#gallery",
+    sectionId: "gallery",
   },
   {
     label: "About",
-    href: "/#about",
+    href: "/about",
+    sectionId: "about",
+  },
+  {
+    label: "Process",
+    href: "/#process",
+    sectionId: "process",
   },
   {
     label: "Testimonials",
     href: "/#testimonials",
+    sectionId: "testimonials",
+  },
+];
+
+const secondaryItems = [
+  {
+    label: "Full gallery",
+    href: "/gallery",
   },
   {
     label: "Articles",
@@ -40,8 +61,130 @@ const navigationItems = [
   },
 ];
 
+const homeSectionIds = [
+  "home",
+  "projects",
+  "services",
+  "gallery",
+  "process",
+  "testimonials",
+  "contact",
+];
+
+function useActiveSection(pathname: string) {
+  const [activeSection, setActiveSection] = useState("home");
+
+  useEffect(() => {
+    if (pathname !== "/") {
+      return;
+    }
+
+    let frame = 0;
+
+    const updateActiveSection = () => {
+      frame = 0;
+
+      const offset = 160;
+      let current = "home";
+
+      for (const sectionId of homeSectionIds) {
+        const element = document.getElementById(sectionId);
+
+        if (element && element.getBoundingClientRect().top <= offset) {
+          current = sectionId;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    const requestUpdate = () => {
+      if (frame) {
+        return;
+      }
+
+      frame = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    frame = window.requestAnimationFrame(updateActiveSection);
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+
+    return () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
+  }, [pathname]);
+
+  return pathname === "/" ? activeSection : "";
+}
+
+type Theme = "light" | "dark";
+
+const themeLabels: Record<Theme, string> = {
+  light: "clair",
+  dark: "sombre",
+};
+
+const themeIcons: Record<Theme, typeof Sun03Icon> = {
+  light: Sun03Icon,
+  dark: Moon01Icon,
+};
+
+function ThemeToggle({
+  theme,
+  onCycle,
+  compact = false,
+}: {
+  theme: Theme;
+  onCycle: () => void;
+  compact?: boolean;
+}) {
+  const isDark = theme === "dark";
+
+  return (
+    <button
+      type="button"
+      aria-label={`Thème ${themeLabels[theme]} — changer de thème`}
+      title={`Thème ${themeLabels[theme]}`}
+      onClick={onCycle}
+      data-cursor="magnetic"
+      className={`
+        flex shrink-0 items-center justify-center rounded-full
+        transition-all duration-[var(--portfolio-motion-fast)]
+        focus-visible:outline-none focus-visible:ring-2
+        focus-visible:ring-[var(--portfolio-accent)]
+        ${
+          compact
+            ? "h-[40px] w-[40px]"
+            : "ml-2 h-[44px] w-[44px]"
+        }
+        ${
+          isDark
+            ? "text-white/75 hover:bg-white/[0.07] hover:text-white"
+            : "text-[var(--portfolio-text-secondary)] hover:bg-black/[0.045] hover:text-[var(--portfolio-text-primary)]"
+        }
+      `}
+    >
+      <HugeiconsIcon
+        icon={themeIcons[theme]}
+        size={18}
+        strokeWidth={1.6}
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
 export function Navigation() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, cycleTheme } = useTheme();
+  const pathname = usePathname();
+  const activeSection = useActiveSection(pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const darkMode = theme === "dark";
@@ -110,6 +253,7 @@ export function Navigation() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5">
+      <div className="mx-auto flex w-full max-w-[820px] items-start gap-2 sm:gap-3">
       {/* =====================================================
           DESKTOP NAVIGATION
           ===================================================== */}
@@ -117,7 +261,7 @@ export function Navigation() {
       <nav
         aria-label="Navigation principale"
         className={`
-          relative mx-auto hidden h-[70px] w-full max-w-[760px]
+          relative mx-0 hidden h-[70px] min-w-0 w-full max-w-[760px] flex-1
           items-center overflow-hidden rounded-full border px-4
           backdrop-blur-[22px] backdrop-saturate-[150%]
           transition-all duration-[var(--portfolio-motion-normal)]
@@ -126,12 +270,12 @@ export function Navigation() {
             darkMode
               ? `
                 border-white/[0.08]
-                bg-[#181818]/[0.78]
+                bg-[var(--portfolio-surface)]/80
                 shadow-[0_12px_40px_rgba(0,0,0,0.22)]
               `
               : `
                 border-black/[0.055]
-                bg-white/[0.76]
+                bg-[var(--portfolio-surface)]/80
                 shadow-[0_12px_40px_rgba(0,0,0,0.055)]
               `
           }
@@ -140,8 +284,8 @@ export function Navigation() {
         <div className="relative z-10 flex w-full items-center">
           {/* LOGO */}
 
-          <a
-            href="/"
+          <Link
+            href="/#home"
             aria-label="Go to the homepage"
             data-cursor="magnetic"
             className="
@@ -168,59 +312,71 @@ export function Navigation() {
                 ${darkMode ? "brightness-0 invert" : ""}
               `}
             />
-          </a>
+          </Link>
 
           {/* NAVIGATION */}
 
           <div className="ml-auto flex items-center">
             <div className="flex items-center gap-7">
-              {navigationItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  data-cursor="magnetic"
-                  className={`
-                    group relative flex h-10 items-center
-                    font-display text-[13px] font-medium
-                    tracking-[-0.01em]
-                    transition-colors
-                    duration-[var(--portfolio-motion-fast)]
-                    focus-visible:outline-none
-                    focus-visible:ring-2
-                    focus-visible:ring-[var(--portfolio-accent)]
-                    focus-visible:ring-offset-2
-                    focus-visible:ring-offset-transparent
-                    ${
-                      darkMode
-                        ? "text-white/55 hover:text-white"
-                        : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
-                    }
-                  `}
-                >
-                  {item.label}
+              {navigationItems.map((item) => {
+                const isActive =
+                  item.href === "/about"
+                    ? pathname === "/about"
+                    : activeSection === item.sectionId;
 
-                  {/* POINT HOVER */}
-
-                  <span
-                    aria-hidden="true"
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current={isActive ? "location" : undefined}
+                    data-cursor="magnetic"
                     className={`
-                      absolute bottom-[3px] left-1/2
-                      h-[3px] w-[3px]
-                      -translate-x-1/2 scale-0
-                      rounded-full
-                      transition-transform
+                      group relative flex h-10 items-center
+                      font-display text-[13px] font-medium
+                      tracking-[-0.01em]
+                      transition-colors
                       duration-[var(--portfolio-motion-fast)]
-                      ease-out
-                      group-hover:scale-100
+                      focus-visible:outline-none
+                      focus-visible:ring-2
+                      focus-visible:ring-[var(--portfolio-accent)]
+                      focus-visible:ring-offset-2
+                      focus-visible:ring-offset-transparent
                       ${
-                        darkMode
-                          ? "bg-white"
-                          : "bg-[var(--portfolio-text-primary)]"
+                        isActive
+                          ? darkMode
+                            ? "text-white"
+                            : "text-[var(--portfolio-text-primary)]"
+                          : darkMode
+                            ? "text-white/55 hover:text-white"
+                            : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
                       }
                     `}
-                  />
-                </a>
-              ))}
+                  >
+                    {item.label}
+
+                    {/* INDICATEUR DE SECTION ACTIVE */}
+
+                    <span
+                      aria-hidden="true"
+                      className={`
+                        absolute bottom-[3px] left-1/2
+                        h-[3px] w-[3px]
+                        -translate-x-1/2 rounded-full
+                        transition-transform
+                        duration-[var(--portfolio-motion-fast)]
+                        ease-out
+                        group-hover:scale-100
+                        ${isActive ? "scale-100" : "scale-0"}
+                        ${
+                          darkMode
+                            ? "bg-white"
+                            : "bg-[var(--portfolio-text-primary)]"
+                        }
+                      `}
+                    />
+                  </Link>
+                );
+              })}
             </div>
 
             {/* SEPARATEUR */}
@@ -239,8 +395,11 @@ export function Navigation() {
 
             {/* CONTACT */}
 
-            <a
+            <Link
               href="/#contact"
+              aria-current={
+                activeSection === "contact" ? "location" : undefined
+              }
               data-cursor="magnetic"
               className="
                 group flex h-[44px] items-center gap-2
@@ -276,45 +435,18 @@ export function Navigation() {
                   group-hover:translate-x-[1px]
                 "
               />
-            </a>
+            </Link>
 
             {/* THEME */}
 
-            <button
-              type="button"
-              aria-label={
-                darkMode
-                  ? "Activer le mode clair"
-                  : "Activer le mode sombre"
-              }
-              aria-pressed={darkMode}
-              onClick={toggleTheme}
-              data-cursor="magnetic"
-              className={`
-                ml-2 flex h-[44px] w-[44px] shrink-0
-                items-center justify-center rounded-full
-                transition-all
-                duration-[var(--portfolio-motion-fast)]
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-[var(--portfolio-accent)]
-                ${
-                  darkMode
-                    ? "text-white/75 hover:bg-white/[0.07] hover:text-white"
-                    : "text-[var(--portfolio-text-secondary)] hover:bg-black/[0.045] hover:text-[var(--portfolio-text-primary)]"
-                }
-              `}
-            >
-              <HugeiconsIcon
-                icon={darkMode ? Sun03Icon : Moon01Icon}
-                size={18}
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-            </button>
+            <ThemeToggle theme={theme} onCycle={cycleTheme} />
           </div>
         </div>
       </nav>
+
+      <div className="language-switcher-anchor hidden md:block">
+        <LanguageSwitcher />
+      </div>
 
       {/* =====================================================
           MOBILE NAVIGATION
@@ -323,7 +455,7 @@ export function Navigation() {
       <nav
         aria-label="Navigation mobile"
         className={`
-          relative mx-auto w-full max-w-[760px]
+          relative order-first mx-0 min-w-0 w-full max-w-[760px] flex-1
           overflow-hidden rounded-[28px] border
           backdrop-blur-[22px] backdrop-saturate-[150%]
           transition-all
@@ -333,12 +465,12 @@ export function Navigation() {
             darkMode
               ? `
                 border-white/[0.08]
-                bg-[#181818]/[0.82]
+                bg-[var(--portfolio-surface)]/80
                 shadow-[0_12px_40px_rgba(0,0,0,0.22)]
               `
               : `
                 border-black/[0.055]
-                bg-white/[0.82]
+                bg-[var(--portfolio-surface)]/80
                 shadow-[0_12px_40px_rgba(0,0,0,0.055)]
               `
           }
@@ -349,8 +481,8 @@ export function Navigation() {
         <div className="relative z-10 flex h-[64px] items-center px-4">
           {/* LOGO */}
 
-          <a
-            href="/"
+          <Link
+            href="/#home"
             aria-label="Go to the homepage"
             onClick={closeMobileMenu}
             data-cursor="magnetic"
@@ -377,44 +509,49 @@ export function Navigation() {
                 ${darkMode ? "brightness-0 invert" : ""}
               `}
             />
-          </a>
+          </Link>
 
           <div className="ml-auto flex items-center">
-            {/* THEME */}
+            {/* CONTACT RAPIDE */}
 
-            <button
-              type="button"
-              aria-label={
-                darkMode
-                  ? "Activer le mode clair"
-                  : "Activer le mode sombre"
+            <Link
+              href="/#contact"
+              onClick={closeMobileMenu}
+              aria-label="Contact"
+              aria-current={
+                activeSection === "contact" ? "location" : undefined
               }
-              aria-pressed={darkMode}
-              onClick={toggleTheme}
               data-cursor="magnetic"
-              className={`
-                flex h-[40px] w-[40px]
-                items-center justify-center
-                rounded-full
-                transition-colors
+              className="
+                mr-1.5 flex h-[40px] items-center gap-1.5
+                rounded-full bg-[var(--portfolio-dark)]
+                pl-4 pr-3
+                font-display text-[12px] font-medium
+                tracking-[-0.01em]
+                text-[var(--portfolio-dark-text)]
+                transition-transform
                 duration-[var(--portfolio-motion-fast)]
+                hover:scale-[1.02]
                 focus-visible:outline-none
                 focus-visible:ring-2
                 focus-visible:ring-[var(--portfolio-accent)]
-                ${
-                  darkMode
-                    ? "text-white/70 hover:bg-white/[0.07]"
-                    : "text-[var(--portfolio-text-secondary)] hover:bg-black/[0.045]"
-                }
-              `}
+                focus-visible:ring-offset-2
+              "
             >
+              <span>Contact</span>
+
               <HugeiconsIcon
-                icon={darkMode ? Sun03Icon : Moon01Icon}
-                size={18}
-                strokeWidth={1.6}
+                icon={ArrowUpRight01Icon}
+                size={13}
+                strokeWidth={1.8}
+                color="var(--portfolio-accent)"
                 aria-hidden="true"
               />
-            </button>
+            </Link>
+
+            {/* THEME */}
+
+            <ThemeToggle theme={theme} onCycle={cycleTheme} compact />
 
             {/* MENU BUTTON */}
 
@@ -495,48 +632,95 @@ export function Navigation() {
             {/* LINKS */}
 
             <div className="px-4 py-3">
-              {navigationItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  onClick={closeMobileMenu}
-                  data-cursor="magnetic"
-                  className={`
-                    group flex h-[52px] items-center
-                    font-display text-[15px] font-medium
-                    transition-colors
-                    duration-[var(--portfolio-motion-fast)]
-                    focus-visible:outline-none
-                    focus-visible:ring-2
-                    focus-visible:ring-[var(--portfolio-accent)]
-                    ${
-                      darkMode
-                        ? "text-white/65 hover:text-white"
-                        : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
-                    }
-                  `}
-                >
-                  <span>{item.label}</span>
+              {navigationItems.map((item) => {
+                const isActive =
+                  item.href === "/about"
+                    ? pathname === "/about"
+                    : activeSection === item.sectionId;
 
-                  {/* POINT */}
-
-                  <span
-                    aria-hidden="true"
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    aria-current={isActive ? "location" : undefined}
+                    data-cursor="magnetic"
                     className={`
-                      ml-2 h-[3px] w-[3px]
-                      scale-0 rounded-full
-                      transition-transform
+                      group flex h-[52px] items-center
+                      font-display text-[15px] font-medium
+                      transition-colors
                       duration-[var(--portfolio-motion-fast)]
-                      group-hover:scale-100
+                      focus-visible:outline-none
+                      focus-visible:ring-2
+                      focus-visible:ring-[var(--portfolio-accent)]
                       ${
-                        darkMode
-                          ? "bg-white"
-                          : "bg-[var(--portfolio-text-primary)]"
+                        isActive
+                          ? darkMode
+                            ? "text-white"
+                            : "text-[var(--portfolio-text-primary)]"
+                          : darkMode
+                            ? "text-white/65 hover:text-white"
+                            : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
                       }
                     `}
-                  />
-                </a>
-              ))}
+                  >
+                    <span>{item.label}</span>
+
+                    {/* POINT */}
+
+                    <span
+                      aria-hidden="true"
+                      className={`
+                        ml-2 h-[3px] w-[3px]
+                        rounded-full
+                        transition-transform
+                        duration-[var(--portfolio-motion-fast)]
+                        group-hover:scale-100
+                        ${isActive ? "scale-100" : "scale-0"}
+                        ${
+                          darkMode
+                            ? "bg-white"
+                            : "bg-[var(--portfolio-text-primary)]"
+                        }
+                      `}
+                    />
+                  </Link>
+                );
+              })}
+
+              {/* PAGES SECONDAIRES */}
+
+              <div
+                className={`
+                  mt-2 flex items-center gap-5 border-t pt-4
+                  ${
+                    darkMode
+                      ? "border-white/[0.08]"
+                      : "border-[var(--portfolio-border)]"
+                  }
+                `}
+              >
+                {secondaryItems.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    data-cursor="magnetic"
+                    className={`
+                      font-display text-[12px] font-medium
+                      transition-colors
+                      duration-[var(--portfolio-motion-fast)]
+                      ${
+                        darkMode
+                          ? "text-white/45 hover:text-white"
+                          : "text-[var(--portfolio-text-muted)] hover:text-[var(--portfolio-text-primary)]"
+                      }
+                    `}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {/* CONTACT */}
@@ -551,7 +735,7 @@ export function Navigation() {
                 }
               `}
             >
-              <a
+              <Link
                 href="/#contact"
                 onClick={closeMobileMenu}
                 data-cursor="magnetic"
@@ -586,11 +770,15 @@ export function Navigation() {
                     group-hover:translate-x-[1px]
                   "
                 />
-              </a>
+              </Link>
             </div>
           </div>
         </div>
       </nav>
+      <div className="language-switcher-anchor md:hidden">
+        <LanguageSwitcher />
+      </div>
+      </div>
     </header>
   );
 }

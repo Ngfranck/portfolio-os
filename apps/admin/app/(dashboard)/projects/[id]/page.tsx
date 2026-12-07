@@ -1331,13 +1331,23 @@ export default function ProjectEditorPage() {
 
     if (coverImageToSave) {
       try {
-        const parsedCoverUrl = new URL(coverImageToSave.url);
-        if (parsedCoverUrl.protocol !== "https:" && parsedCoverUrl.protocol !== "http:") {
+        const isLocalAssetPath =
+          coverImageToSave.url.startsWith("/") &&
+          !coverImageToSave.url.startsWith("//");
+        const parsedCoverUrl = new URL(
+          coverImageToSave.url,
+          window.location.origin,
+        );
+        if (
+          !isLocalAssetPath &&
+          parsedCoverUrl.protocol !== "https:" &&
+          parsedCoverUrl.protocol !== "http:"
+        ) {
           throw new Error("protocol");
         }
       } catch {
         setSaveState("error");
-        setSaveMessage("L’URL de l’image de couverture est invalide. Utilisez une URL ImageKit commençant par https://.");
+        setSaveMessage("L’URL de l’image de couverture est invalide. Utilisez une URL ImageKit ou un chemin d’image local.");
         return;
       }
     }

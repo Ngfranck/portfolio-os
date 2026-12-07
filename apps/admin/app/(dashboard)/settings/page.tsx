@@ -306,7 +306,7 @@ function InfoModal({ open, onClose }: { open: boolean; onClose: () => void }) {
 							Identité du site
 						</p>
 						<p className="mt-1 text-xs leading-5 text-[#777773]">
-							Ces informations définissent le nom, la signature et la
+							Ces informations définissent le nom, le slogan et la
 							présentation générale de ton portfolio.
 						</p>
 					</div>
@@ -529,7 +529,7 @@ function validateSettings(settings: SiteSettingsInput): string | null {
 	}
 
 	if (settings.siteTagline && settings.siteTagline.length > 160) {
-		return "La signature ne doit pas dépasser 160 caractères.";
+		return "Le slogan ne doit pas dépasser 160 caractères.";
 	}
 
 	if (settings.siteDescription && settings.siteDescription.length > 500) {
@@ -805,8 +805,8 @@ export default function SettingsPage() {
 								</Field>
 
 								<Field
-									label="Signature / slogan"
-									hint="La typographie signature sera appliquée automatiquement dans l’interface."
+									label="Slogan"
+									hint="Un texte court pour présenter votre activité."
 								>
 									<input
 										maxLength={160}
@@ -914,8 +914,8 @@ export default function SettingsPage() {
 									</span>
 								</div>
 
-								<p className="mt-7 text-2xl leading-tight tracking-tight text-[#111111] [font-family:var(--font-signature),cursive]">
-									{settings.siteTagline || "Votre signature"}
+								<p className="mt-7 text-lg font-medium leading-tight tracking-tight text-[#111111]">
+									{settings.siteTagline || "Votre slogan"}
 								</p>
 
 								<p className="mt-4 line-clamp-4 text-xs leading-6 text-[#777773]">
@@ -941,11 +941,6 @@ export default function SettingsPage() {
 									</div>
 								</div>
 							</div>
-
-							<p className="mt-4 text-[10px] leading-5 text-[#aaa9a4]">
-								La signature utilise le style typographique signature défini
-								dans ton design system.
-							</p>
 						</aside>
 					</section>
 

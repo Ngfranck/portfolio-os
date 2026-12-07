@@ -390,12 +390,11 @@ export function Footer({
         relative
         overflow-hidden
         border-t
-        border-black/[0.07]
+        border-[var(--portfolio-border)]
         bg-[var(--portfolio-background)]
         text-[var(--portfolio-text-primary)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
-        dark:border-white/[0.08]
       "
     >
       <div
@@ -432,9 +431,8 @@ export function Footer({
         <div
           className="
             border-b
-            border-black/[0.07]
+            border-[var(--portfolio-border)]
             py-20
-            dark:border-white/[0.08]
             sm:py-24
             lg:py-28
           "
@@ -447,8 +445,8 @@ export function Footer({
               gap-2
               rounded-full
               border
-              border-black/[0.07]
-              bg-black/[0.025]
+              border-[var(--portfolio-border)]
+              bg-[var(--portfolio-surface)]
               px-3
               py-2
               font-display
@@ -457,8 +455,6 @@ export function Footer({
               tracking-[-0.01em]
               text-[var(--portfolio-text-primary)]
               backdrop-blur-md
-              dark:border-white/[0.08]
-              dark:bg-white/[0.04]
             "
           >
             <span
@@ -521,7 +517,7 @@ export function Footer({
                   text-[var(--portfolio-text-primary)]
                 "
               >
-                Let's create
+                Let&apos;s create
               </h2>
 
               <h2
@@ -632,7 +628,7 @@ export function Footer({
           <div data-footer-brand>
             <Link
               data-cursor="magnetic"
-              href="/#top"
+              href="/#home"
               className="
                 inline-flex
                 font-display
@@ -721,11 +717,13 @@ export function Footer({
 
             <nav className="mt-5 flex flex-col gap-3">
               {[
-                ["Home", "/#top"],
-                ["About", "/#about"],
+                ["Work", "/#projects"],
                 ["Services", "/#services"],
-                ["Projects", "/#projects"],
+                ["About", "/about"],
+                ["Process", "/#process"],
+                ["Testimonials", "/#testimonials"],
                 ["Gallery", "/gallery"],
+                ["Articles", "/articles"],
                 ["Contact", "/#contact"],
               ].map(([label, href]) => (
                 <Link
@@ -914,9 +912,8 @@ export function Footer({
             flex-col
             gap-5
             border-t
-            border-black/[0.07]
+            border-[var(--portfolio-border)]
             py-6
-            dark:border-white/[0.08]
             sm:flex-row
             sm:items-center
             sm:justify-between
@@ -963,7 +960,7 @@ export function Footer({
           <Link
             data-footer-back-top
             data-cursor="magnetic"
-            href="/#top"
+            href="/#home"
             className="
               group
               inline-flex

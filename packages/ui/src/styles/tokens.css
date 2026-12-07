@@ -3,22 +3,25 @@
      COLORS
      ========================================================= */
 
-  --portfolio-background: #fbfbfb;
-  --portfolio-surface: #ffffff;
+  --portfolio-background: #f3efe5;
+  --portfolio-surface: var(--portfolio-background);
 
-  --portfolio-text-primary: #111111;
-  --portfolio-text-secondary: #666666;
-  --portfolio-text-muted: #999999;
+  --portfolio-text-primary: #17140f;
+  --portfolio-text-secondary: #5d574b;
+  --portfolio-text-muted: #8f8878;
 
-  --portfolio-border: #e5e5e2;
+  --portfolio-border: #d8d0bf;
+  --portfolio-border-strong: #c7bda8;
+  --portfolio-overlay: rgba(23, 20, 15, 0.08);
+  --portfolio-overlay-strong: rgba(23, 20, 15, 0.16);
 
-  --portfolio-dark: #111111;
-  --portfolio-dark-text: #f7f7f5;
+  --portfolio-dark: #17140f;
+  --portfolio-dark-text: #f7f3e8;
 
   /* Accent — utilisé avec parcimonie */
   --portfolio-accent: #e30613;
   --portfolio-accent-green: #22c55e;
-  --portfolio-accent-soft: #fde8ea;
+  --portfolio-accent-soft: #f7e3de;
 
   /* =========================================================
      SPACING
@@ -50,6 +53,38 @@
   --portfolio-radius-full: 9999px;
 
   /* =========================================================
+     SEMANTIC SURFACE TOKENS
+     ========================================================= */
+
+  --portfolio-card-radius: var(--portfolio-radius-lg);
+  --portfolio-control-radius: var(--portfolio-radius-full);
+  --portfolio-image-radius: var(--portfolio-radius-lg);
+  --portfolio-gallery-card-radius: 28px;
+  --portfolio-gallery-card-width: clamp(280px, 70vw, 420px);
+  --portfolio-gallery-card-height: clamp(300px, 46vh, 440px);
+
+  --portfolio-shadow-none: none;
+  --portfolio-shadow-xs: 0 1px 2px var(--portfolio-overlay);
+  --portfolio-shadow-sm: 0 4px 18px var(--portfolio-overlay);
+  --portfolio-shadow-md: 0 12px 32px var(--portfolio-overlay);
+  --portfolio-shadow-lg: 0 24px 60px var(--portfolio-overlay-strong);
+
+  /* =========================================================
+     SECTION SPACING
+     ========================================================= */
+
+  --portfolio-section-block: var(--portfolio-space-8);
+  --portfolio-section-block-sm: var(--portfolio-space-9);
+  --portfolio-section-block-lg: var(--portfolio-space-10);
+  --portfolio-section-gap: var(--portfolio-space-9);
+  --portfolio-section-gap-lg: var(--portfolio-space-11);
+  --portfolio-content-width: 1440px;
+  --portfolio-content-narrow: 620px;
+  --portfolio-content-wide: 1320px;
+  --portfolio-content-medium: 1240px;
+  --portfolio-content-compact: 900px;
+
+  /* =========================================================
      MOTION
      ========================================================= */
 
@@ -63,7 +98,6 @@
 
   --portfolio-font-display: var(--font-sf-pro-display);
   --portfolio-font-body: var(--font-sf-pro-display);
-  --portfolio-font-signature: var(--font-signatrue);
 
   /* =========================================================
      FONT WEIGHTS
@@ -161,18 +195,21 @@
    ========================================================= */
 
 .dark {
-  --portfolio-background: #000000;
-  --portfolio-surface: #0a0a0a;
+  --portfolio-background: #0c0b09;
+  --portfolio-surface: var(--portfolio-background);
 
-  --portfolio-text-primary: #f7f7f5;
-  --portfolio-text-secondary: #b5b5b5;
-  --portfolio-text-muted: #777777;
+  --portfolio-text-primary: #f3eee2;
+  --portfolio-text-secondary: #b4ac9c;
+  --portfolio-text-muted: #7d7566;
 
-  --portfolio-border: #232323;
+  --portfolio-border: #2b2721;
+  --portfolio-border-strong: #423c32;
+  --portfolio-overlay: rgba(243, 238, 226, 0.06);
+  --portfolio-overlay-strong: rgba(0, 0, 0, 0.36);
 
-  --portfolio-dark: #f7f7f5;
-  --portfolio-dark-text: #111111;
+  --portfolio-dark: #f3eee2;
+  --portfolio-dark-text: #17140f;
 
   --portfolio-accent: #e30613;
-  --portfolio-accent-soft: #3a171a;
+  --portfolio-accent-soft: #3a1a16;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -145,6 +145,9 @@ const processSteps = [
 export function ProcessSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const storyRef = useRef<HTMLDivElement>(null);
+  const activeStepRef = useRef(0);
+  const [activeStep, setActiveStep] = useState(0);
 
   useGSAP(
     () => {
@@ -457,6 +460,35 @@ export function ProcessSection() {
           }
         });
 
+        const story = storyRef.current;
+        if (
+          story &&
+          processSteps.length > 1 &&
+          window.matchMedia(
+            "(min-width: 1024px) and (min-height: 820px)",
+          ).matches
+        ) {
+          ScrollTrigger.create({
+            id: "portfolio-process-story",
+            trigger: story,
+            start: "top top+=100",
+            end: () => `+=${window.innerHeight * (processSteps.length - 1)}`,
+            pin: true,
+            scrub: 0.65,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (trigger) => {
+              const nextStep = Math.round(
+                trigger.progress * (processSteps.length - 1),
+              );
+              if (activeStepRef.current !== nextStep) {
+                activeStepRef.current = nextStep;
+                setActiveStep(nextStep);
+              }
+            },
+          });
+        }
+
         /*
          * =====================================================
          * CAROUSEL CONTROLS
@@ -583,6 +615,24 @@ export function ProcessSection() {
     });
   };
 
+  const navigateToStep = (index: number) => {
+    const trigger = ScrollTrigger.getById("portfolio-process-story");
+    if (!trigger) {
+      activeStepRef.current = index;
+      setActiveStep(index);
+      return;
+    }
+
+    window.scrollTo({
+      top:
+        trigger.start +
+        ((trigger.end - trigger.start) * index) / (processSteps.length - 1),
+      behavior: "smooth",
+    });
+  };
+
+  const selectedStep = processSteps[activeStep];
+
   return (
     <section
       ref={sectionRef}
@@ -590,20 +640,16 @@ export function ProcessSection() {
       aria-labelledby="process-heading"
       className="
         relative
-        overflow-hidden
-        bg-[var(--portfolio-surface)]
-        px-4
-        py-10
+        portfolio-section
         text-[var(--portfolio-text-primary)]
-        sm:px-6
-        lg:px-8
       "
     >
+      <div ref={storyRef} data-process-stage>
       {/* =====================================================
           HEADER
       ===================================================== */}
 
-      <div className="mx-auto max-w-[900px] text-center">
+      <div className="process-scroll-header portfolio-container-compact text-center">
         {/* Badge */}
         <div
           data-process-badge
@@ -700,6 +746,85 @@ export function ProcessSection() {
         </p>
       </div>
 
+      <div className="process-story-panel">
+        <div className="process-story-dial">
+          <div className="process-story-dial-ring" aria-hidden="true" />
+          <div className="process-story-dial-center" aria-hidden="true">
+            <span>{selectedStep.number}</span>
+            <small>of {String(processSteps.length).padStart(2, "0")}</small>
+          </div>
+          <nav className="process-story-index" aria-label="Process steps">
+            {processSteps.map((step, index) => {
+              const angle = -90 + (360 / processSteps.length) * index;
+              const distance = Math.min(
+                Math.abs(index - activeStep),
+                processSteps.length - Math.abs(index - activeStep),
+              );
+              const radians = (angle * Math.PI) / 180;
+              const position = 50 + Math.cos(radians) * 42;
+
+              return (
+                <button
+                  key={step.number}
+                  type="button"
+                  aria-current={activeStep === index ? "step" : undefined}
+                  aria-label={`Go to step ${step.number}: ${step.title}`}
+                  onClick={() => navigateToStep(index)}
+                  className="process-story-index-button"
+                  data-distance={distance}
+                  style={{
+                    left: `${position}%`,
+                    top: `${50 + Math.sin(radians) * 42}%`,
+                  }}
+                >
+                  {step.number}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <article className="process-story-card" aria-live="polite">
+          <div className="process-story-card-top">
+            <span>{selectedStep.phase}</span>
+            <span>
+              {selectedStep.number} / {String(processSteps.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div className="process-story-card-content" key={selectedStep.number}>
+            <div className="process-story-icon" aria-hidden="true">
+              <HugeiconsIcon
+                icon={selectedStep.icon}
+                size={34}
+                strokeWidth={1.4}
+              />
+            </div>
+            <h3>{selectedStep.title}</h3>
+            <p className="process-story-description">
+              {selectedStep.description}
+            </p>
+            <p className="process-story-details">{selectedStep.details}</p>
+            {selectedStep.reassurance && (
+              <p className="process-story-reassurance">
+                {selectedStep.reassurance}
+              </p>
+            )}
+            <ul className="process-story-tags">
+              {selectedStep.focus.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="process-story-progress" aria-hidden="true">
+            <span
+              style={{
+                width: `${((activeStep + 1) / processSteps.length) * 100}%`,
+              }}
+            />
+          </div>
+        </article>
+      </div>
+
       {/* =====================================================
           CAROUSEL
       ===================================================== */}
@@ -725,6 +850,7 @@ export function ProcessSection() {
             focus-visible:outline-offset-4
             focus-visible:outline-[var(--portfolio-text-primary)]
             lg:gap-5
+            lg:overscroll-x-contain
           "
         >
           {processSteps.map((step) => (
@@ -733,6 +859,7 @@ export function ProcessSection() {
               data-process-card
               data-cursor="view"
               className="
+                portfolio-paper-card
                 group
                 relative
                 min-w-[88%]
@@ -991,6 +1118,7 @@ export function ProcessSection() {
           </button>
         </div>
       </div>
+      </div>
 
       {/* =====================================================
           BOTTOM CTA
@@ -999,6 +1127,7 @@ export function ProcessSection() {
       <div
         data-process-cta
         className="
+          portfolio-paper-card
           mx-auto
           mt-14
           flex
