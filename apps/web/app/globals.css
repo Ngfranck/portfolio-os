@@ -69,6 +69,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6.5rem;
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2823,13 +2824,17 @@ a {
 }
 
 .language-switcher-anchor {
-  margin-top: 4px;
   align-self: flex-start;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  margin-top: 0;
 }
 
 @media (min-width: 768px) {
   .language-switcher-anchor {
-    margin-top: 5px;
+    margin-top: 0;
   }
 
   .language-switcher-button {
