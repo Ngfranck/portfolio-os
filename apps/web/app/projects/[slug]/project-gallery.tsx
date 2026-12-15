@@ -25,6 +25,7 @@ export function ProjectMainVisual({ image, title }: { image?: MainVisualImage; t
             alt={image.alt || `${title} project`}
             fill
             priority
+            unoptimized={image.url.startsWith("/api/")}
             className="object-cover"
           />
         </div>
@@ -96,6 +97,7 @@ function GalleryImage({ src, alt, caption, aspect, priority = false }: { src: st
           src={src}
           alt={alt}
           fill
+          unoptimized={src.startsWith("/api/")}
           loading={priority ? "eager" : "lazy"}
           className="object-cover transition-transform duration-[var(--portfolio-motion-slow)] ease-out group-hover:scale-[1.02]"
         />

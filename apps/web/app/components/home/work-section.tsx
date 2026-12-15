@@ -130,6 +130,7 @@ export function WorkSection({ projects }: { projects: WorkProject[] }) {
                       src={project.image}
                       alt={project.imageAlt || `${project.title} project cover`}
                       fill
+                      unoptimized={project.image.startsWith("/api/")}
                       sizes="(min-width: 810px) 25vw, 50vw"
                       className="work-media-img"
                     />

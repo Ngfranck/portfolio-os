@@ -45,7 +45,7 @@ export async function GET(
 
   return new NextResponse(Buffer.from(item.imageData), {
     headers: {
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
       "Content-Length": String(item.imageData.byteLength),
       "Content-Type": item.imageType,
       "X-Content-Type-Options": "nosniff",
