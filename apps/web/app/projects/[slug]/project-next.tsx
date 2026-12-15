@@ -54,6 +54,7 @@ export function ProjectNext({ project }: { project: NextProject }) {
                 src={project.image}
                 alt={`${project.title} cover`}
                 fill
+                unoptimized={project.image.startsWith("/api/")}
                 loading="lazy"
                 className="object-cover transition-transform duration-[var(--portfolio-motion-slow)] ease-out group-hover:scale-[1.02]"
               />

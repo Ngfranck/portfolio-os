@@ -284,6 +284,7 @@ export function GalleryCarousel({ items }: GalleryCarouselProps) {
               src={activeItem.imageUrl}
               alt={activeItem.imageAlt}
               fill
+              unoptimized={activeItem.imageUrl.startsWith("/api/")}
               sizes="(min-width: 768px) 66vw, 100vw"
               loading="eager"
               draggable={false}
@@ -428,6 +429,7 @@ export function GalleryCarousel({ items }: GalleryCarouselProps) {
                     alt=""
                     width={92}
                     height={62}
+                    unoptimized={item.imageUrl.startsWith("/api/")}
                     sizes="(min-width: 768px) 92px, 74px"
                     loading="lazy"
                   />
@@ -481,6 +483,7 @@ export function GalleryCarousel({ items }: GalleryCarouselProps) {
                 alt={preview.imageAlt}
                 width={1920}
                 height={1080}
+                unoptimized={preview.imageUrl.startsWith("/api/")}
                 sizes="94vw"
                 className="mx-auto max-h-[76vh] w-auto max-w-full object-contain sm:max-h-[80vh]"
               />

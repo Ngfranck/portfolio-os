@@ -66,6 +66,7 @@ function GalleryCardContent({
         src={item.imageUrl}
         alt={item.imageAlt}
         fill
+        unoptimized={item.imageUrl.startsWith("/api/")}
         sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
         loading={index === 0 ? "eager" : "lazy"}
         className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
@@ -278,6 +279,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
             <Image
               src={preview.imageUrl}
               alt={preview.imageAlt}
+              unoptimized={preview.imageUrl.startsWith("/api/")}
               className="max-h-[78vh] max-w-[94vw] rounded-xl object-contain sm:max-h-[82vh]"
             />
           </div>

@@ -78,6 +78,7 @@ export function ProjectDecisions({ decisions }: { decisions: CaseStudyDecision[]
                           src={image.url}
                           alt={image.alt || decision.heading}
                           fill
+                          unoptimized={image.url.startsWith("/api/")}
                           loading="lazy"
                           className="object-cover"
                         />
