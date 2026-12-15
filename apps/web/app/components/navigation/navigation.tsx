@@ -162,8 +162,8 @@ function ThemeToggle({
         focus-visible:ring-[var(--portfolio-accent)]
         ${
           compact
-            ? "h-[40px] w-[40px]"
-            : "ml-2 h-[44px] w-[44px]"
+            ? "h-[36px] w-[36px]"
+            : "ml-1.5 h-[36px] w-[36px]"
         }
         ${
           isDark
@@ -174,7 +174,7 @@ function ThemeToggle({
     >
       <HugeiconsIcon
         icon={themeIcons[theme]}
-        size={18}
+        size={16}
         strokeWidth={1.6}
         aria-hidden="true"
       />
@@ -306,8 +306,8 @@ useEffect(() => {
       <nav
         aria-label="Navigation principale"
         className={`
-          relative mx-0 hidden h-[70px] w-auto max-w-[calc(100vw-2rem)]
-          items-center overflow-hidden rounded-full border px-4
+          relative mx-0 hidden h-[52px] w-auto max-w-[calc(100vw-2rem)]
+          items-center overflow-hidden rounded-full border px-3
           backdrop-blur-[22px] backdrop-saturate-[150%]
           transition-all duration-[var(--portfolio-motion-normal)]
           lg:inline-flex
@@ -330,7 +330,7 @@ useEffect(() => {
           {/* NAVIGATION */}
 
           <div className="flex items-center">
-            <div className="flex items-center gap-7">
+            <div className="flex items-center gap-6">
               {navigationItems.map((item) => {
                 const isActive =
                   item.href === "/about"
@@ -347,8 +347,8 @@ useEffect(() => {
                     aria-current={ariaCurrent}
                     data-cursor="magnetic"
                     className={`
-                      group relative flex h-10 items-center
-                      font-display text-[13px] font-medium
+                      group relative flex h-8 items-center
+                      font-display text-[12px] font-medium
                       tracking-[-0.01em]
                       transition-colors
                       duration-[var(--portfolio-motion-fast)]
@@ -400,7 +400,7 @@ useEffect(() => {
             <span
               aria-hidden="true"
               className={`
-                mx-4 h-6 w-px
+                mx-3 h-5 w-px
                 ${
                   darkMode
                     ? "bg-white/10"
@@ -416,11 +416,11 @@ useEffect(() => {
               aria-current={activeSection === "contact" ? "true" : undefined}
               data-cursor="magnetic"
               className="
-                group inline-flex h-[44px] w-auto min-w-max items-center justify-center gap-2
+                group inline-flex h-[36px] w-auto min-w-max items-center justify-center gap-1.5
                 whitespace-nowrap rounded-full
                 bg-[var(--portfolio-dark)]
-                px-[17px]
-                font-display text-[13px] font-medium
+                px-[14px]
+                font-display text-[12px] font-medium
                 tracking-[-0.01em]
                 text-[var(--portfolio-dark-text)]
                 transition-all
@@ -721,11 +721,11 @@ useEffect(() => {
                 aria-current={activeSection === "contact" ? "true" : undefined}
                 data-cursor="magnetic"
                 className="
-                  group flex h-[48px] w-full
+                  group flex h-[44px] w-full
                   items-center justify-center gap-2
                   rounded-full
                   bg-[var(--portfolio-dark)]
-                  font-display text-[14px] font-medium
+                  font-display text-[13px] font-medium
                   text-[var(--portfolio-dark-text)]
                   transition-all
                   duration-[var(--portfolio-motion-fast)]
@@ -768,7 +768,7 @@ useEffect(() => {
             href="/#home"
             aria-label="Go to the homepage"
             data-cursor="magnetic"
-            className="pointer-events-auto absolute left-4 top-0 flex h-[70px] items-center transition-opacity duration-[var(--portfolio-motion-fast)] hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portfolio-accent)] focus-visible:ring-offset-2 sm:left-6 lg:left-8"
+            className="pointer-events-auto absolute left-4 top-0 flex h-[52px] items-center transition-opacity duration-[var(--portfolio-motion-fast)] hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portfolio-accent)] focus-visible:ring-offset-2 sm:left-6 lg:left-8"
           >
             <img
               src="/images/logo/logo.svg"
@@ -784,7 +784,7 @@ useEffect(() => {
       {/* DESKTOP LANGUAGE SWITCHER (detached, far right) */}
       <div className="pointer-events-none absolute inset-x-0 top-4 hidden sm:top-5 lg:block">
         <div className="relative mx-auto w-full">
-          <div className="pointer-events-auto absolute right-4 top-0 flex h-[70px] items-center sm:right-6 lg:right-8">
+          <div className="pointer-events-auto absolute right-4 top-0 flex h-[52px] items-center sm:right-6 lg:right-8">
             <LanguageSwitcher />
           </div>
         </div>
