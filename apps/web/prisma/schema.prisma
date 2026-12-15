@@ -8,45 +8,65 @@ datasource db {
 }
 
 model Project {
-  id               String            @id @default(cuid())
-  title            String
-  slug             String            @unique
-  shortDescription String
-  description      String?
-  client           String?
-  year             Int?
-  duration         String?
-  status           ProjectStatus     @default(DRAFT)
-  featured         Boolean           @default(false)
-  coverImage       String?
-  liveUrl          String?
-  caseStudyUrl     String?
-  categoryId       String?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  category         Category?         @relation(fields: [categoryId], references: [id])
-  approach         ProjectApproach[]
-  images           ProjectImage[]
-  overview         ProjectOverview?
-  results          ProjectResult[]
-  roles            ProjectRole[]
-  services         ProjectService[]
-  skills           ProjectSkill[]
+  id                     String                    @id @default(cuid())
+  title                  String
+  slug                   String                    @unique
+  shortDescription       String
+  description            String?
+  client                 String?
+  year                   Int?
+  duration               String?
+  status                 ProjectStatus             @default(DRAFT)
+  featured               Boolean                   @default(false)
+  coverImage             String?
+  coverMediaId           String?
+  liveUrl                String?
+  caseStudyUrl           String?
+  seoTitle               String?
+  seoDescription         String?
+  seoImage               String?
+  audience               String?
+  categoryId             String?
+  manualNextProjectId    String?
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+  category               Category?                 @relation(fields: [categoryId], references: [id])
+  approach               ProjectApproach[]
+  images                 ProjectImage[]
+  overview               ProjectOverview?
+  results                ProjectResult[]
+  roles                  ProjectRole[]
+  services               ProjectService[]
+  skills                 ProjectSkill[]
+  caseStudySections      ProjectCaseStudySection[]
+  media                  ProjectMedia[]
+  coverMedia             ProjectMedia?             @relation("ProjectCoverMedia", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  manualNextProject      Project?                  @relation("ProjectManualNext", fields: [manualNextProjectId], references: [id], onDelete: SetNull)
+  projectsChoosingAsNext Project[]                 @relation("ProjectManualNext")
+  decisions              ProjectDecision[]
+  visualSystem           ProjectVisualSystem?
+  pageStructure          ProjectPageStructure?
+  build                  ProjectBuild?
+  figures                ProjectFigures?
+  cta                    ProjectCTA?
 
   @@index([status])
   @@index([featured])
   @@index([categoryId])
+  @@index([manualNextProjectId])
 }
 
 model ProjectOverview {
-  id        String   @id @default(cuid())
-  projectId String   @unique
-  context   String
-  challenge String
-  objective String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id           String                   @id @default(cuid())
+  projectId    String                   @unique
+  context      String
+  challenge    String
+  objective    String
+  story        String?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  project      Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  storySection ProjectCaseStudySection? @relation("CaseStudyStoryOverview")
 }
 
 model ProjectRole {
@@ -103,19 +123,227 @@ model ProjectResult {
 }
 
 model ProjectImage {
-  id        String   @id @default(cuid())
+  id        String        @id @default(cuid())
   projectId String
   url       String
   alt       String?
   title     String?
   width     Int?
   height    Int?
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mediaId   String?
+  sortOrder Int           @default(0)
+  createdAt DateTime      @default(now())
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media     ProjectMedia? @relation(fields: [mediaId], references: [id], onDelete: Restrict)
 
   @@index([projectId])
   @@index([projectId, sortOrder])
+  @@index([mediaId])
+}
+
+model ProjectCaseStudySection {
+  id                String                     @id @default(cuid())
+  projectId         String
+  key               ProjectCaseStudySectionKey
+  visible           Boolean                    @default(true)
+  sortOrder         Int                        @default(0)
+  overviewId        String?                    @unique
+  mainVisualMediaId String?                    @unique
+  visualSystemId    String?                    @unique
+  pageStructureId   String?                    @unique
+  buildId           String?                    @unique
+  figuresId         String?                    @unique
+  ctaId             String?                    @unique
+  createdAt         DateTime                   @default(now())
+  updatedAt         DateTime                   @updatedAt
+  project           Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  storyOverview     ProjectOverview?           @relation("CaseStudyStoryOverview", fields: [overviewId], references: [id], onDelete: SetNull)
+  mainVisualMedia   ProjectMedia?              @relation("CaseStudyMainVisual", fields: [mainVisualMediaId], references: [id], onDelete: SetNull)
+  visualSystem      ProjectVisualSystem?       @relation(fields: [visualSystemId], references: [id], onDelete: SetNull)
+  pageStructure     ProjectPageStructure?      @relation(fields: [pageStructureId], references: [id], onDelete: SetNull)
+  build             ProjectBuild?              @relation(fields: [buildId], references: [id], onDelete: SetNull)
+  figures           ProjectFigures?            @relation(fields: [figuresId], references: [id], onDelete: SetNull)
+  cta               ProjectCTA?                @relation(fields: [ctaId], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, key])
+  @@index([projectId, visible, sortOrder])
+}
+
+model ProjectMedia {
+  id            String                    @id @default(cuid())
+  projectId     String
+  url           String
+  alt           String?
+  title         String?
+  width         Int?
+  height        Int?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  project       Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  coverFor      Project[]                 @relation("ProjectCoverMedia")
+  mainVisualFor ProjectCaseStudySection[] @relation("CaseStudyMainVisual")
+  galleryUses   ProjectImage[]
+  decisionUses  ProjectDecisionMedia[]
+
+  @@unique([projectId, url])
+  @@index([projectId])
+}
+
+model ProjectDecision {
+  id          String                 @id @default(cuid())
+  projectId   String
+  number      String?
+  label       String?
+  heading     String
+  subheading  String?
+  body        String
+  quoteText   String?
+  translation String?
+  proof       String?
+  sortOrder   Int                    @default(0)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  project     Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media       ProjectDecisionMedia[]
+
+  @@index([projectId, sortOrder])
+}
+
+model ProjectDecisionMedia {
+  id         String          @id @default(cuid())
+  decisionId String
+  mediaId    String
+  sortOrder  Int             @default(0)
+  createdAt  DateTime        @default(now())
+  decision   ProjectDecision @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+  media      ProjectMedia    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([decisionId, mediaId])
+  @@index([decisionId, sortOrder])
+  @@index([mediaId])
+}
+
+model ProjectVisualSystem {
+  id        String                   @id @default(cuid())
+  projectId String                   @unique
+  heading   String
+  body      String
+  visible   Boolean                  @default(true)
+  sortOrder Int                      @default(0)
+  project   Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  colors    ProjectVisualColor[]
+  fonts     ProjectVisualFont[]
+  section   ProjectCaseStudySection?
+}
+
+model ProjectVisualColor {
+  id             String              @id @default(cuid())
+  visualSystemId String
+  name           String
+  hex            String
+  sortOrder      Int                 @default(0)
+  visualSystem   ProjectVisualSystem @relation(fields: [visualSystemId], references: [id], onDelete: Cascade)
+
+  @@index([visualSystemId, sortOrder])
+}
+
+model ProjectVisualFont {
+  id             String              @id @default(cuid())
+  visualSystemId String
+  name           String
+  use            String
+  sample         String
+  style          ProjectFontStyle
+  sortOrder      Int                 @default(0)
+  visualSystem   ProjectVisualSystem @relation(fields: [visualSystemId], references: [id], onDelete: Cascade)
+
+  @@index([visualSystemId, sortOrder])
+}
+
+model ProjectPageStructure {
+  id        String                   @id @default(cuid())
+  projectId String                   @unique
+  heading   String
+  body      String
+  visible   Boolean                  @default(true)
+  sortOrder Int                      @default(0)
+  project   Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  pages     ProjectStructurePage[]
+  section   ProjectCaseStudySection?
+}
+
+model ProjectStructurePage {
+  id          String               @id @default(cuid())
+  structureId String
+  title       String
+  description String
+  sortOrder   Int                  @default(0)
+  structure   ProjectPageStructure @relation(fields: [structureId], references: [id], onDelete: Cascade)
+
+  @@index([structureId, sortOrder])
+}
+
+model ProjectBuild {
+  id        String                   @id @default(cuid())
+  projectId String                   @unique
+  heading   String
+  body      String
+  visible   Boolean                  @default(true)
+  sortOrder Int                      @default(0)
+  project   Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  notes     ProjectBuildNote[]
+  section   ProjectCaseStudySection?
+}
+
+model ProjectBuildNote {
+  id        String       @id @default(cuid())
+  buildId   String
+  title     String
+  text      String
+  sortOrder Int          @default(0)
+  build     ProjectBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+
+  @@index([buildId, sortOrder])
+}
+
+model ProjectFigures {
+  id        String                   @id @default(cuid())
+  projectId String                   @unique
+  heading   String
+  visible   Boolean                  @default(true)
+  sortOrder Int                      @default(0)
+  project   Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items     ProjectFigure[]
+  section   ProjectCaseStudySection?
+}
+
+model ProjectFigure {
+  id        String         @id @default(cuid())
+  figuresId String
+  value     String
+  unit      String?
+  label     String
+  sortOrder Int            @default(0)
+  figures   ProjectFigures @relation(fields: [figuresId], references: [id], onDelete: Cascade)
+
+  @@index([figuresId, sortOrder])
+}
+
+model ProjectCTA {
+  id             String                   @id @default(cuid())
+  projectId      String                   @unique
+  eyebrow        String
+  title          String
+  titleAccent    String
+  description    String
+  primaryLabel   String
+  primaryHref    String?
+  secondaryLabel String
+  secondaryHref  String?
+  visible        Boolean                  @default(true)
+  sortOrder      Int                      @default(0)
+  project        Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  section        ProjectCaseStudySection?
 }
 
 model GalleryItem {
@@ -200,6 +428,7 @@ model Article {
   @@index([publishedAt])
   @@index([categoryId])
 }
+
 model Tag {
   id        String       @id @default(cuid())
   name      String
@@ -299,28 +528,51 @@ enum GalleryLayout {
   LANDSCAPE
 }
 
+enum ProjectCaseStudySectionKey {
+  HERO
+  MAIN_VISUAL
+  GALLERY
+  STORY
+  APPROACH
+  DECISIONS
+  VISUAL_SYSTEM
+  STRUCTURE
+  BUILD
+  FIGURES
+  RESULTS
+  NEXT_PROJECT
+  CTA
+}
+
+enum ProjectFontStyle {
+  DISPLAY
+  HEADING
+  BODY
+  CAPTION
+}
+
 model SiteSettings {
-  id                      String   @id @default("main")
-  siteName                String   @default("Gonar.ui")
-  siteTagline             String?
-  siteDescription         String?
-  ownerName               String?
-  contactEmail            String?
-  contactPhone            String?
-  whatsappUrl             String?
-  location                String?
-  isAvailableForProjects  Boolean  @default(true)
+  id                     String  @id @default("main")
+  siteName               String  @default("Gonar.ui")
+  siteTagline            String?
+  siteDescription        String?
+  ownerName              String?
+  contactEmail           String?
+  contactPhone           String?
+  whatsappUrl            String?
+  location               String?
+  isAvailableForProjects Boolean @default(true)
 
-  linkedinUrl             String?
-  behanceUrl              String?
-  dribbbleUrl             String?
-  githubUrl               String?
-  instagramUrl             String?
+  linkedinUrl  String?
+  behanceUrl   String?
+  dribbbleUrl  String?
+  githubUrl    String?
+  instagramUrl String?
 
-  seoTitle                String?
-  seoDescription          String?
-  ogImageUrl              String?
+  seoTitle       String?
+  seoDescription String?
+  ogImageUrl     String?
 
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -23,50 +24,67 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(
   undefined
 );
 
-const THEMES: Theme[] = ["light", "dark"];
+const THEMES: Theme[] = ["dark", "light"];
+
+function resolveStoredTheme(): Theme {
+  try {
+    const savedTheme = localStorage.getItem(STORAGE_KEY);
+    if (savedTheme === "light" || savedTheme === "dark") {
+      return savedTheme;
+    }
+  } catch {
+    // Fallback safely to dark mode when storage is unavailable
+  }
+
+  return "dark";
+}
+
+function applyThemeToDocument(theme: Theme) {
+  const root = document.documentElement;
+
+  root.classList.toggle("dark", theme === "dark");
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+}
 
 export function ThemeProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [theme, setThemeState] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+  const [theme, setThemeState] = useState<Theme>("dark");
+  const isInitialized = useRef(false);
 
   useEffect(() => {
+    const initialTheme = resolveStoredTheme();
+
+    applyThemeToDocument(initialTheme);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, initialTheme);
+    } catch {
+      // Ignore storage write failures (e.g. private mode)
+    }
+
+    isInitialized.current = true;
     queueMicrotask(() => {
-      const savedTheme = localStorage.getItem(STORAGE_KEY);
-
-      if (
-        savedTheme === "dark" ||
-        savedTheme === "light"
-      ) {
-        setThemeState(savedTheme);
-      } else {
-        const prefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)"
-        ).matches;
-
-        setThemeState(prefersDark ? "dark" : "light");
-      }
-
-      setMounted(true);
+      setThemeState(initialTheme);
     });
   }, []);
 
   useEffect(() => {
-    if (!mounted) {
+    if (!isInitialized.current) {
       return;
     }
 
-    const root = document.documentElement;
+    applyThemeToDocument(theme);
 
-    root.classList.toggle("dark", theme === "dark");
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme === "dark" ? "dark" : "light";
-
-    localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme, mounted]);
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write failures (e.g. private mode)
+    }
+  }, [theme]);
 
   function setTheme(next: Theme) {
     setThemeState(next);

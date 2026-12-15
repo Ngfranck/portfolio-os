@@ -94,7 +94,16 @@ export default async function HomePage() {
 
     shortDescription: project.shortDescription,
 
-    image: project.coverImage ?? "",
+    image:
+      project.coverMedia?.url ??
+      project.coverImage ??
+      project.images[0]?.url ??
+      "",
+
+    imageAlt:
+      project.coverMedia?.alt ??
+      project.images[0]?.alt ??
+      "",
     images: project.images.map((image) => image.url),
 
     services: project.services.map(
@@ -105,7 +114,7 @@ export default async function HomePage() {
   }));
 
   return (
-    <main>
+    <main id="main-content">
       <Hero
         siteName={settings.siteName}
         ownerName={settings.ownerName}
@@ -113,6 +122,7 @@ export default async function HomePage() {
         isAvailableForProjects={
           settings.isAvailableForProjects
         }
+        location={settings.location}
       />
 
       <WorkSection projects={publishedProjects} />

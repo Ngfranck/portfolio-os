@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -48,6 +49,7 @@ export default async function ArticlesPage() {
 
   return (
     <ArticlesPageAnimations>
+      <main id="main-content">
       {/* =====================================================
           HERO
       ===================================================== */}
@@ -243,21 +245,21 @@ export default async function ArticlesPage() {
               >
                 {featuredArticle.coverImage ? (
                   <>
-                    <img
-                      src={featuredArticle.coverImage}
-                      alt={featuredArticle.title}
-                      className="
-                        absolute
-                        inset-0
-                        h-full
-                        w-full
-                        object-cover
-                        transition-transform
-                        duration-700
-                        ease-out
-                        group-hover:scale-[1.04]
-                      "
-                    />
+                    <div className="relative h-full w-full">
+                      <Image
+                        src={featuredArticle.coverImage}
+                        alt={featuredArticle.title}
+                        fill
+                        priority
+                        className="
+                          object-cover
+                          transition-transform
+                          duration-700
+                          ease-out
+                          group-hover:scale-[1.04]
+                        "
+                      />
+                    </div>
 
                     <div
                       aria-hidden="true"
@@ -539,14 +541,12 @@ export default async function ArticlesPage() {
                   "
                 >
                   {article.coverImage ? (
-                    <img
+                    <Image
                       src={article.coverImage}
                       alt={article.title}
+                      fill
+                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                       className="
-                        absolute
-                        inset-0
-                        h-full
-                        w-full
                         object-cover
                         transition-transform
                         duration-700
@@ -681,6 +681,7 @@ export default async function ArticlesPage() {
           </div>
         </div>
       </section>
+      </main>
     </ArticlesPageAnimations>
   );
 }

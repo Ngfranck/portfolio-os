@@ -13,7 +13,11 @@ import {
   SparklesIcon,
 } from "@hugeicons/core-free-icons";
 
-import type { ProjectApproach } from "../../components/data/projects";
+type ProjectApproach = {
+  number: string;
+  title: string;
+  description: string;
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -341,7 +345,7 @@ export function ProjectApproach({
                 mt-6
                 max-w-[520px]
                 font-display
-                text-[clamp(2.5rem,4.6vw,4.6rem)]
+                text-[clamp(1.9rem,4.6vw,3.5rem)]
                 font-semibold
                 leading-[0.94]
                 tracking-[var(--portfolio-tracking-display)]
@@ -434,6 +438,7 @@ export function ProjectApproach({
                   type="button"
                   onClick={() => toggleStep(index)}
                   aria-expanded={isOpen}
+                  aria-controls={`project-approach-panel-${index}`}
                   className="
                     flex
                     w-full
@@ -542,6 +547,8 @@ export function ProjectApproach({
                 ================================================= */}
 
                 <div
+                  id={`project-approach-panel-${index}`}
+                  aria-hidden={!isOpen}
                   className={`
                     grid
                     transition-[grid-template-rows]

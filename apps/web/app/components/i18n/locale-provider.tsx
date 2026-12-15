@@ -84,6 +84,8 @@ const translationOverrides: Record<string, string> = {
   "Visual hierarchy, typography, color and interaction bring clarity and character to every screen.":
     "La hiérarchie visuelle, la typographie, la couleur et les interactions apportent clarté et caractère à chaque écran.",
   "04 / Across disciplines": "04 / Mes domaines",
+  "More about this step": "En savoir plus sur cette étape",
+  "Show less": "Réduire",
   "Different mediums.": "Des supports variés.",
   "One clear purpose.": "Un même objectif.",
   "Digital products": "Produits numériques",

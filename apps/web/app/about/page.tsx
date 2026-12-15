@@ -25,7 +25,7 @@ export default async function AboutPage() {
   const settings = await getSiteSettings();
 
   return (
-    <main>
+    <main id="main-content">
       <About
         settings={{
           linkedinUrl: settings.linkedinUrl,

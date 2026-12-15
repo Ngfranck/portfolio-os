@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import Link from "next/link";
 
@@ -654,17 +655,16 @@ export function TestimonialsSection({
   "
 >
   {testimonial.avatar ? (
-    <img
-      src={testimonial.avatar}
-      alt={`Photo de ${testimonial.name}`}
-      className="
-        h-full
-        w-full
-        object-cover
-      "
-      loading="lazy"
-      decoding="async"
-    />
+    <div className="relative aspect-square">
+      <Image
+        src={testimonial.avatar}
+        alt={`Photo de ${testimonial.name}`}
+        fill
+        sizes="100px"
+        className="object-cover"
+        loading="lazy"
+      />
+    </div>
   ) : (
     <span
       className="

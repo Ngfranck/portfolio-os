@@ -3,6 +3,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -28,15 +29,139 @@ import {
 
 import {
   createProject,
+  getProjectEditorialData,
+  getGalleryLibraryItems,
   getProjectById,
   getProjectReferenceData,
+  saveProjectGeneralEditorial,
+  saveProjectStory,
+  createOrReuseProjectMedia,
+  setProjectMediaPlacement,
+  setProjectDecisionMedia,
+  synchronizeProjectGalleryMedia,
   updateProject,
+  uploadProjectImageFile,
 } from "./actions";
+
+import {
+  CaseStudySectionSettings,
+} from "./case-study-section-settings";
+import {
+  CASE_STUDY_SECTION_KEYS,
+  getDefaultCaseStudySections,
+  type CaseStudySectionKey,
+  type CaseStudySectionSetting,
+} from "./case-study-section-config";
+import { ProjectMediaManager } from "./project-media-manager";
+import { ProjectDecisionsEditor } from "./project-decisions-editor";
+import { ProjectVisualSystemEditor } from "./project-visual-system-editor";
+import { ProjectStructureEditor } from "./project-structure-editor";
+import { ProjectBuildEditor } from "./project-build-editor";
+import { ProjectFiguresEditor } from "./project-figures-editor";
+import { ProjectResultsEditor } from "./project-results-editor";
+import { ProjectCtaEditor } from "./project-cta-editor";
+import { ProjectNextProjectEditor } from "./project-next-project-editor";
+import type { ProjectMediaItem } from "./project-media-manager";
 
 import {
   archiveProject,
   deleteProject,
 } from "../actions";
+
+import { getGalleryImageUrl } from "@/lib/gallery-image-url";
+
+type AvenoirPlannedVisualSlot = {
+  section: string;
+  title: string;
+  caption: string;
+  purpose: string;
+  recommendedType: string;
+  statusKind: "cover" | "mainVisual" | "gallery";
+};
+
+const AVENOIR_PLANNED_VISUAL_SLOTS: AvenoirPlannedVisualSlot[] = [
+  {
+    section: "HERO — Couverture",
+    title: "Avenoir — Dashboard overview",
+    caption: "Capture d'écran du dashboard principal montrant l'interface complète de l'application.",
+    purpose: "Présenter Avenoir immédiatement dans le hero.",
+    recommendedType: "Screenshot desktop haute résolution, composition nette.",
+    statusKind: "cover",
+  },
+  {
+    section: "MAIN_VISUAL",
+    title: "A unified workspace for modern work",
+    caption:
+      "Avenoir brings essential productivity tools into one connected environment. Its interface combines tasks, calendars, workspaces and emails to create a clearer and more consistent way to manage everyday work.",
+    purpose: "Visuel principal pleine largeur de l'étude de cas.",
+    recommendedType: "Grand mockup desktop, dashboard complet, composition large.",
+    statusKind: "mainVisual",
+  },
+  {
+    section: "GALLERY 01",
+    title: "Dashboard overview",
+    caption: "Main productivity dashboard.",
+    purpose: "Vue d'ensemble du dashboard principal.",
+    recommendedType: "Screenshot desktop haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 02",
+    title: "Calendar interface",
+    caption: "Calendar and scheduling experience.",
+    purpose: "Expérience calendrier et planification.",
+    recommendedType: "Screenshot desktop haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 03",
+    title: "Tasks interface",
+    caption: "Task management and organization.",
+    purpose: "Gestion et organisation des tâches.",
+    recommendedType: "Screenshot desktop haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 04",
+    title: "Workspaces interface",
+    caption: "Workspace organization.",
+    purpose: "Organisation des espaces de travail.",
+    recommendedType: "Screenshot desktop haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 05",
+    title: "Emails interface",
+    caption: "Integrated email management.",
+    purpose: "Gestion intégrée des emails.",
+    recommendedType: "Screenshot desktop haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 06",
+    title: "Navigation system",
+    caption: "Sidebar and navigation structure.",
+    purpose: "Structure de navigation latérale et des modules.",
+    recommendedType: "Screenshot desktop haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 07",
+    title: "Tablet experience",
+    caption: "Responsive tablet interface.",
+    purpose: "Adaptation responsive tablette.",
+    recommendedType: "Screenshot tablette haute résolution.",
+    statusKind: "gallery",
+  },
+  {
+    section: "GALLERY 08",
+    title: "Mobile experience",
+    caption: "Responsive mobile interface.",
+    purpose: "Adaptation responsive mobile (navigation repliable).",
+    recommendedType: "Screenshot mobile haute résolution.",
+    statusKind: "gallery",
+  },
+];
 
 type DropdownOption = {
   value: string;
@@ -71,6 +196,7 @@ type ResultItem = {
 
 type GalleryItem = {
   id: string;
+  mediaId?: string;
   name: string;
   url: string;
   alt: string;
@@ -84,6 +210,7 @@ type OverviewData = {
   context: string;
   challenge: string;
   objective: string;
+  story: string;
 };
 
 function normalizeCoverImage(value: unknown): {
@@ -582,15 +709,28 @@ export default function ProjectEditorPage() {
       url: string;
       name: string;
     } | null>(null);
+  const [coverImageEdited, setCoverImageEdited] = useState(false);
 
   const [galleryUrlDraft, setGalleryUrlDraft] = useState("");
   const [galleryUrlError, setGalleryUrlError] = useState<string | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryTarget, setLibraryTarget] = useState<"cover" | "gallery">("cover");
+  const [libraryItems, setLibraryItems] = useState<Array<{ id: string; title: string; imageUrl: string; imageAlt: string }>>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
+  const [librarySelectionId, setLibrarySelectionId] = useState<string | null>(null);
+  const librarySelectionBusyRef = useRef(false);
+  const [mediaManagerRefreshKey, setMediaManagerRefreshKey] = useState(0);
+  const [decisionMediaSelection, setDecisionMediaSelection] = useState<{ decisionId: string; mediaIds: string[] } | null>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
 
   const [overview, setOverview] =
     useState<OverviewData>({
       context: "",
       challenge: "",
       objective: "",
+      story: "",
     });
 
   const [roles, setRoles] =
@@ -636,6 +776,47 @@ export default function ProjectEditorPage() {
 
   const [gallery, setGallery] =
     useState<GalleryItem[]>([]);
+
+  const [audience, setAudience] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
+  const [seoImage, setSeoImage] = useState("");
+  const [story, setStory] = useState("");
+  const [editorialSchemaReady, setEditorialSchemaReady] = useState(false);
+  const [sectionSettings, setSectionSettings] = useState<CaseStudySectionSetting[]>(getDefaultCaseStudySections());
+  const [sectionsInitialized, setSectionsInitialized] = useState(false);
+  const [editorialBusy, setEditorialBusy] = useState(false);
+  const [editorialMessage, setEditorialMessage] = useState<string | null>(null);
+  const editorialBusyRef = useRef(false);
+
+  const selectDecisionMedia = async (item: ProjectMediaItem) => {
+    const target = decisionMediaSelection;
+    if (!target || !projectId || projectId === "new") return false;
+    if (target.mediaIds.includes(item.id)) {
+      setDecisionMediaSelection(null);
+      setSaveState("success");
+      setSaveMessage("Ce média est déjà associé à cette décision.");
+      return true;
+    }
+    try {
+      const result = await setProjectDecisionMedia(projectId, target.decisionId, [...target.mediaIds, item.id]);
+      if (!result.success) {
+        setSaveState("error");
+        setSaveMessage(result.error);
+        return false;
+      }
+      setDecisionMediaSelection(null);
+      setMediaManagerRefreshKey((current) => current + 1);
+      setSaveState("success");
+      setSaveMessage("Visuel associé à la décision. Le média reste disponible dans le référentiel du projet.");
+      return true;
+    } catch (error) {
+      console.error("Erreur d'association d'un média à une décision :", error);
+      setSaveState("error");
+      setSaveMessage("L'association a échoué. Réessayez depuis le référentiel média.");
+      return false;
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -689,14 +870,14 @@ export default function ProjectEditorPage() {
     let active = true;
 
     if (isCreateMode) {
-      setProjectLoading(false);
-      setProjectLoadError(null);
       return () => {
         active = false;
       };
     }
 
     if (!projectId) {
+      // This branch only handles a malformed dynamic route parameter.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setProjectLoading(false);
       setProjectLoadError("Identifiant du projet introuvable.");
       return () => {
@@ -709,7 +890,10 @@ export default function ProjectEditorPage() {
       setProjectLoadError(null);
 
       try {
-        const result = await getProjectById(projectId);
+        const [result, editorialResult] = await Promise.all([
+          getProjectById(projectId),
+          getProjectEditorialData(projectId),
+        ]);
 
         if (!active) {
           return;
@@ -720,7 +904,47 @@ export default function ProjectEditorPage() {
           return;
         }
 
+        if (editorialResult.success) {
+          setEditorialSchemaReady(editorialResult.schemaReady);
+          setAudience(editorialResult.fields?.audience ?? "");
+          setSeoTitle(editorialResult.fields?.seoTitle ?? "");
+          setSeoDescription(editorialResult.fields?.seoDescription ?? "");
+          setSeoImage(editorialResult.fields?.seoImage ?? "");
+          setStory(editorialResult.story);
+          setSectionsInitialized(editorialResult.sections.length === CASE_STUDY_SECTION_KEYS.length);
+        }
+
         const project = result.project as unknown as LoadedProject;
+
+        if (editorialResult.success) {
+          const saved = editorialResult.sections
+            .filter((item) => CASE_STUDY_SECTION_KEYS.includes(item.key as CaseStudySectionKey))
+            .map((item) => ({ key: item.key as CaseStudySectionKey, visible: item.visible, sortOrder: item.sortOrder }))
+            .sort((a, b) => a.sortOrder - b.sortOrder || a.key.localeCompare(b.key));
+          const savedKeys = new Set(saved.map((item) => item.key));
+          const initialVisibility: Partial<Record<CaseStudySectionKey, boolean>> = {
+            HERO: true,
+            // A legacy cover URL is not a Main Visual media association.
+            // Existing section rows retain their saved visibility above.
+            MAIN_VISUAL: false,
+            GALLERY: Boolean(project.images?.length || project.gallery?.length),
+            STORY: Boolean(project.overview?.context || project.overview?.story || project.overview?.challenge || project.overview?.objective || editorialResult.story),
+            APPROACH: Boolean(project.approach?.length),
+            DECISIONS: false,
+            VISUAL_SYSTEM: false,
+            STRUCTURE: false,
+            BUILD: false,
+            FIGURES: false,
+            RESULTS: Boolean(project.results?.length),
+            NEXT_PROJECT: false,
+            CTA: false,
+          };
+          const defaults = getDefaultCaseStudySections(initialVisibility);
+          const merged = saved.length
+            ? [...saved, ...defaults.filter((item) => !savedKeys.has(item.key))]
+            : defaults;
+          setSectionSettings(merged.map((item, index) => ({ ...item, sortOrder: index })));
+        }
 
         setTitle(project.title ?? "");
         setSlug(project.slug ?? "");
@@ -740,11 +964,13 @@ export default function ProjectEditorPage() {
         setFeatured(Boolean(project.featured));
 
         setCoverImage(normalizeCoverImage(project.coverImage));
+        setCoverImageEdited(false);
 
         setOverview({
           context: project.overview?.context ?? "",
           challenge: project.overview?.challenge ?? "",
           objective: project.overview?.objective ?? "",
+          story: editorialResult.success ? editorialResult.story : "",
         });
 
         setRoles(
@@ -867,7 +1093,7 @@ export default function ProjectEditorPage() {
 
         if (active) {
           setProjectLoadError(
-            "Impossible de charger ce projet. Vérifiez l’identifiant ou réessayez.",
+            "Impossible de charger ce projet. Vérifiez l'identifiant ou réessayez.",
           );
         }
       } finally {
@@ -1105,59 +1331,9 @@ export default function ProjectEditorPage() {
     });
   };
 
-  const addResult = () => {
-    setResults((current) => [
-      ...current,
-      {
-        id: `result-${crypto.randomUUID()}`,
-        content: "",
-        sortOrder: current.length,
-      },
-    ]);
-  };
-
-  const updateResult = (
-    id: string,
-    content: string,
-  ) => {
-    setResults((current) =>
-      current.map((result) =>
-        result.id === id
-          ? {
-              ...result,
-              content,
-            }
-          : result,
-      ),
-    );
-  };
-
-  const removeResult = (id: string) => {
-    setResults((current) =>
-      current
-        .filter(
-          (result) => result.id !== id,
-        )
-        .map((result, index) => ({
-          ...result,
-          sortOrder: index,
-        })),
-    );
-  };
-
-  const toggleSkill = (
-    skillId: string,
-  ) => {
-    setSelectedSkills((current) =>
-      current.includes(skillId)
-        ? current.filter(
-            (id) => id !== skillId,
-          )
-        : [...current, skillId],
-    );
-  };
 
   const updateCoverImageUrl = (value: string) => {
+    setCoverImageEdited(true);
     const url = value.trim();
 
     if (!url) {
@@ -1170,21 +1346,151 @@ export default function ProjectEditorPage() {
       const parsedUrl = new URL(url);
       name = decodeURIComponent(parsedUrl.pathname.split("/").pop() || "Image de couverture");
     } catch {
-      // L’URL peut être en cours de saisie ; la validation sera faite à l’enregistrement.
+      // L'URL peut être en cours de saisie ; la validation sera faite à l'enregistrement.
     }
 
     setCoverImage({ url, name: name || "Image de couverture" });
   };
 
   const removeCoverImage = () => {
+    setCoverImageEdited(true);
     setCoverImage(null);
+  };
+
+  const openLibrary = async (target: "cover" | "gallery") => {
+    setLibraryTarget(target);
+    setLibraryOpen(true);
+    setLibraryError(null);
+    setLibraryLoading(true);
+    try {
+      const res = await getGalleryLibraryItems();
+      if (!res.success) {
+        setLibraryError(res.error ?? "Impossible de charger la bibliotheque.");
+        setLibraryItems([]);
+      } else {
+        setLibraryItems(res.items);
+      }
+    } catch {
+      setLibraryError("Impossible de charger la bibliotheque.");
+      setLibraryItems([]);
+    } finally {
+      setLibraryLoading(false);
+    }
+  };
+
+  const pickFromLibrary = async (item: { id: string; title: string; imageUrl: string; imageAlt: string }) => {
+    if (librarySelectionBusyRef.current || libraryLoading) return;
+    librarySelectionBusyRef.current = true;
+    setLibrarySelectionId(item.id);
+    setLibraryError(null);
+    try {
+      if (libraryTarget === "cover") {
+        if (projectId && projectId !== "new") {
+          const media = await createOrReuseProjectMedia(projectId, { url: item.imageUrl, title: item.title || null, alt: item.imageAlt || null });
+          if (!media.success) throw new Error(media.error || "Impossible d'ajouter ce média au projet.");
+          const placement = await setProjectMediaPlacement(projectId, "cover", media.item.id);
+          if (!placement.success) throw new Error(placement.error || "Impossible de définir cette couverture.");
+          setMediaManagerRefreshKey((current) => current + 1);
+          setSaveMessage("Couverture du référentiel média sélectionnée. La couverture historique reste intacte.");
+        } else {
+          setCoverImage({ url: item.imageUrl, name: item.title || item.imageAlt || "Image de couverture" });
+          setCoverImageEdited(true);
+        }
+      } else {
+        let mediaId: string | undefined;
+        if (projectId && projectId !== "new") {
+          const media = await createOrReuseProjectMedia(projectId, { url: item.imageUrl, title: item.title || null, alt: item.imageAlt || null });
+          if (!media.success) throw new Error(media.error || "Impossible d'ajouter ce média au projet.");
+          mediaId = media.item.id;
+          setMediaManagerRefreshKey((current) => current + 1);
+        }
+        setGallery((current) => {
+          if (current.some((img) => img.url === item.imageUrl)) return current;
+          const next: GalleryItem = {
+            id: `gallery-${crypto.randomUUID()}`,
+            mediaId,
+            name: item.title || item.imageAlt || `Visuel ${current.length + 1}`,
+            url: item.imageUrl,
+            alt: item.imageAlt || item.title || "",
+            title: item.title || "",
+            width: null,
+            height: null,
+            sortOrder: current.length,
+          };
+          return [...current, next];
+        });
+        setSaveMessage("Visuel ajouté au formulaire de galerie. Enregistrez le projet pour confirmer cette modification.");
+      }
+      setLibraryOpen(false);
+    } catch (error) {
+      console.error("Erreur pendant la sélection du média :", error);
+      setLibraryError(error instanceof Error ? error.message : "La sélection du média a échoué. Réessayez.");
+    } finally {
+      librarySelectionBusyRef.current = false;
+      setLibrarySelectionId(null);
+    }
+  };
+
+  const uploadCoverFromMachine = async (file: File) => {
+    setCoverUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await uploadProjectImageFile(fd);
+      if (!res.success) {
+        setSaveState("error");
+        setSaveMessage(res.error ?? "Impossible d'uploader l'image.");
+        return;
+      }
+      setCoverImage({ url: res.item.imageUrl, name: res.item.title || file.name || "Image de couverture" });
+      setCoverImageEdited(true);
+    } catch {
+      setSaveState("error");
+      setSaveMessage("Impossible d'uploader l'image de couverture.");
+    } finally {
+      setCoverUploading(false);
+    }
+  };
+
+  const uploadGalleryFromMachine = async (files: FileList | File[]) => {
+    const list = Array.from(files);
+    if (list.length === 0) return;
+    setGalleryUploading(true);
+    try {
+      for (const file of list) {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await uploadProjectImageFile(fd);
+        if (!res.success) {
+          setSaveState("error");
+          setSaveMessage(res.error ?? "Impossible d'uploader un visuel.");
+          continue;
+        }
+        setGallery((current) => {
+          if (current.some((img) => img.url === res.item.imageUrl)) return current;
+          const next: GalleryItem = {
+            id: `gallery-${crypto.randomUUID()}`,
+            name: res.item.title || file.name || `Visuel ${current.length + 1}`,
+            url: res.item.imageUrl,
+            alt: res.item.imageAlt || res.item.title || "",
+            title: res.item.title || "",
+            width: null,
+            height: null,
+            sortOrder: current.length,
+          };
+          return [...current, next];
+        });
+      }
+    } finally {
+      setGalleryUploading(false);
+    }
   };
 
   const handleAddGalleryUrl = () => {
     const url = galleryUrlDraft.trim();
 
     if (!url) {
-      setGalleryUrlError("Collez d’abord l’URL de l’image hébergée sur ImageKit.");
+      setGalleryUrlError("Collez d'abord l'URL de l'image hébergée sur ImageKit.");
       return;
     }
 
@@ -1192,12 +1498,12 @@ export default function ProjectEditorPage() {
     try {
       parsedUrl = new URL(url);
     } catch {
-      setGalleryUrlError("Cette URL n’est pas valide.");
+      setGalleryUrlError("Cette URL n'est pas valide.");
       return;
     }
 
     if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
-      setGalleryUrlError("L’URL doit commencer par https:// ou http://.");
+      setGalleryUrlError("L'URL doit commencer par https:// ou http://.");
       return;
     }
 
@@ -1347,7 +1653,7 @@ export default function ProjectEditorPage() {
         }
       } catch {
         setSaveState("error");
-        setSaveMessage("L’URL de l’image de couverture est invalide. Utilisez une URL ImageKit ou un chemin d’image local.");
+        setSaveMessage("L'URL de l'image de couverture est invalide. Utilisez une URL ImageKit ou un chemin d'image local.");
         return;
       }
     }
@@ -1363,7 +1669,7 @@ export default function ProjectEditorPage() {
 
     if (invalidGalleryUrl) {
       setSaveState("error");
-      setSaveMessage(`L’URL du visuel « ${invalidGalleryUrl.name} » est invalide.`);
+      setSaveMessage(`L'URL du visuel « ${invalidGalleryUrl.name} » est invalide.`);
       return;
     }
 
@@ -1381,16 +1687,21 @@ export default function ProjectEditorPage() {
       caseStudyUrl,
       featured,
       coverImage: coverImageToSave,
-      overview,
+      overview: {
+        ...overview,
+        story: editorialSchemaReady ? story : undefined,
+      },
       roles: roles
         .filter((role) => role.title.trim())
         .map((role, index) => ({
+          id: role.id,
           title: role.title.trim(),
           sortOrder: index,
         })),
       services: services
         .filter((service) => service.serviceId)
         .map((service, index) => ({
+          id: service.id,
           serviceId: service.serviceId,
           sortOrder: index,
         })),
@@ -1401,21 +1712,26 @@ export default function ProjectEditorPage() {
             step.description.trim(),
         )
         .map((step, index) => ({
+          id: step.id,
           number: String(index + 1).padStart(2, "0"),
           title: step.title.trim(),
           description: step.description.trim(),
           sortOrder: index,
         })),
-      results: results
-        .filter((result) => result.content.trim())
-        .map((result, index) => ({
-          content: result.content.trim(),
-          sortOrder: index,
-        })),
+      ...(isCreateMode ? {
+        results: results
+          .filter((result) => result.content.trim())
+          .map((result, index) => ({
+            id: result.id,
+            content: result.content.trim(),
+            sortOrder: index,
+          })),
+      } : {}),
       selectedSkills,
       // Les URL ImageKit sont persistées telles quelles dans la base de données.
       gallery: gallery
         .map((image, index) => ({
+          id: image.id,
           url: image.url,
           alt: image.alt.trim(),
           title: image.title.trim(),
@@ -1436,6 +1752,45 @@ export default function ProjectEditorPage() {
         return;
       }
 
+      const createdProjectId = (result.project as { id?: string } | undefined)?.id;
+      const persistedProjectId = isCreateMode ? createdProjectId : projectId;
+      let editorialWarning = "";
+      if (persistedProjectId) {
+        let coverMediaResult: { success: boolean; error?: string } = { success: true };
+        if (coverImageEdited) {
+          try {
+            if (coverImageToSave) {
+              const mediaResult = await createOrReuseProjectMedia(persistedProjectId, { url: coverImageToSave.url, title: coverImageToSave.name });
+              coverMediaResult = mediaResult.success
+                ? await setProjectMediaPlacement(persistedProjectId, "cover", mediaResult.item.id)
+                : mediaResult;
+            } else {
+              coverMediaResult = await setProjectMediaPlacement(persistedProjectId, "cover", null);
+            }
+          } catch {
+            coverMediaResult = { success: false, error: "Erreur réseau pendant la liaison de la couverture." };
+          }
+        }
+        const [metadataResult, storyResult, mediaSyncResult] = await Promise.all([
+          saveProjectGeneralEditorial(persistedProjectId, { audience, seoTitle, seoDescription, seoImage }).catch(() => ({ success: false as const, error: "Erreur réseau pendant l'enregistrement SEO/Audience." })),
+          saveProjectStory(persistedProjectId, { story }).catch(() => ({ success: false as const, error: "Erreur réseau pendant l'enregistrement de Story." })),
+          synchronizeProjectGalleryMedia(persistedProjectId).catch(() => ({ success: false as const, error: "Erreur réseau pendant la synchronisation de la galerie." })),
+        ]);
+        setMediaManagerRefreshKey((current) => current + 1);
+        const editorialIssues = [
+          !metadataResult.success ? `SEO/Audience : ${metadataResult.error}` : null,
+          !storyResult.success ? `Story : ${storyResult.error}` : null,
+          !coverMediaResult.success ? `Couverture média : ${coverMediaResult.error}` : null,
+          !mediaSyncResult.success ? `Synchronisation galerie échouée : ${mediaSyncResult.error}. Vous pouvez la relancer dans le gestionnaire de médias.` : null,
+        ].filter((issue): issue is string => Boolean(issue));
+        editorialWarning = editorialIssues.length
+          ? ` Sauvegarde du projet réussie, mais opérations complémentaires en échec : ${editorialIssues.join(" ")}`
+          : mediaSyncResult.success
+            ? ` Synchronisation galerie réussie : ${mediaSyncResult.count} image(s).`
+            : "";
+        if (coverMediaResult.success) setCoverImageEdited(false);
+      }
+
       setStatus(targetStatus);
       setSaveState("success");
       setSaveMessage(
@@ -1447,21 +1802,67 @@ export default function ProjectEditorPage() {
             : isCreateMode
               ? "Le brouillon a été créé avec succès."
               : "Le brouillon a été mis à jour avec succès."
-        }`,
+        }${editorialWarning}`,
       );
 
-      if (isCreateMode && result.project?.id) {
-        router.replace(`/projects/${result.project.id}`);
+      if (isCreateMode && createdProjectId) {
+        router.replace(`/projects/${createdProjectId}`);
       }
     } catch (error) {
       console.error(
-        "Erreur lors de l’enregistrement du projet :",
+        "Erreur lors de l'enregistrement du projet :",
         error,
       );
       setSaveState("error");
       setSaveMessage(
-        "Une erreur inattendue est survenue pendant l’enregistrement. Réessayez.",
+        "Une erreur inattendue est survenue pendant l'enregistrement. Réessayez.",
       );
+    }
+  };
+
+  const handleSaveEditorialFields = async () => {
+    if (isCreateMode || !projectId || !editorialSchemaReady || editorialBusyRef.current) return;
+    editorialBusyRef.current = true;
+    setEditorialBusy(true);
+    setEditorialMessage(null);
+    try {
+      const result = await saveProjectGeneralEditorial(projectId, {
+        audience,
+        seoTitle,
+        seoDescription,
+        seoImage,
+      });
+      setEditorialMessage(result.success
+        ? "Audience et métadonnées SEO enregistrées."
+        : `Erreur SEO/Audience : ${result.error || "La sauvegarde a échoué. Réessayez."}`);
+    } catch (error) {
+      console.error("Erreur réseau pendant la sauvegarde SEO/Audience :", error);
+      setEditorialMessage("Erreur SEO/Audience : impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.");
+    } finally {
+      editorialBusyRef.current = false;
+      setEditorialBusy(false);
+    }
+  };
+
+  const handleSaveStory = async () => {
+    if (isCreateMode || !projectId || !editorialSchemaReady || editorialBusyRef.current) return;
+    editorialBusyRef.current = true;
+    setEditorialBusy(true);
+    setEditorialMessage(null);
+    try {
+      const result = await saveProjectStory(projectId, { story });
+      if (result.success) {
+        setOverview((current) => ({ ...current, story }));
+        setEditorialMessage("Story enregistrée. Le contexte, le challenge et les objectifs ont été conservés.");
+      } else {
+        setEditorialMessage(`Erreur Story : ${result.error || "La sauvegarde a échoué. Réessayez."}`);
+      }
+    } catch (error) {
+      console.error("Erreur réseau pendant la sauvegarde Story :", error);
+      setEditorialMessage("Erreur Story : impossible de joindre le serveur. Vérifiez votre connexion puis réessayez.");
+    } finally {
+      editorialBusyRef.current = false;
+      setEditorialBusy(false);
     }
   };
 
@@ -1502,10 +1903,10 @@ export default function ProjectEditorPage() {
       setSaveState("success");
       setSaveMessage("Le projet a été archivé avec succès.");
     } catch (error) {
-      console.error("Erreur lors de l’archivage du projet :", error);
+      console.error("Erreur lors de l'archivage du projet :", error);
       setSaveState("error");
       setSaveMessage(
-        "Une erreur inattendue est survenue pendant l’archivage. Réessayez.",
+        "Une erreur inattendue est survenue pendant l'archivage. Réessayez.",
       );
     } finally {
       setProjectActionState("idle");
@@ -1583,7 +1984,7 @@ export default function ProjectEditorPage() {
             Chargement du projet...
           </p>
           <p className="mt-1 text-xs text-[#999]">
-            Préparation des informations de l’éditeur.
+            Préparation des informations de l'éditeur.
           </p>
         </div>
       </main>
@@ -1616,10 +2017,10 @@ export default function ProjectEditorPage() {
     <main className="min-h-screen bg-[#f7f7f5]">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
         <header className="mb-8">
-          <div className="mb-5 flex items-center justify-between gap-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/projects"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-[#666] transition-colors duration-150 hover:bg-white hover:text-[#111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
+              className="group inline-flex min-h-10 items-center gap-2 rounded-xl px-1 text-sm font-medium text-[#666] transition-colors duration-150 hover:text-[#111] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
             >
               <HugeiconsIcon
                 icon={ArrowLeft01Icon}
@@ -1627,10 +2028,7 @@ export default function ProjectEditorPage() {
                 strokeWidth={1.7}
                 className="transition-transform duration-150 group-hover:-translate-x-0.5"
               />
-
-              <span>
-                Retour aux projets
-              </span>
+              <span>Retour aux projets</span>
             </Link>
 
             {!isCreateMode && (
@@ -1653,11 +2051,11 @@ export default function ProjectEditorPage() {
                     status === "ARCHIVED"
                   }
                   onClick={handleArchiveProject}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#e5e5e2] bg-white text-[#666] transition-colors duration-150 hover:border-[#d8d8d4] hover:bg-[#fafaf9] hover:text-[#111] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e5e2] bg-white text-[#666] transition-colors duration-150 hover:border-[#d8d8d4] hover:bg-[#fafaf9] hover:text-[#111] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
                 >
                   <HugeiconsIcon
                     icon={Archive01Icon}
-                    size={19}
+                    size={18}
                     strokeWidth={1.7}
                   />
                 </button>
@@ -1666,15 +2064,13 @@ export default function ProjectEditorPage() {
                   type="button"
                   aria-label="Supprimer le projet"
                   title="Supprimer le projet"
-                  disabled={
-                    isSaving || projectActionState !== "idle"
-                  }
+                  disabled={isSaving || projectActionState !== "idle"}
                   onClick={handleDeleteProject}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#e5e5e2] bg-white text-[#666] transition-colors duration-150 hover:border-[#f1c5c9] hover:bg-[#FDE8EA] hover:text-[#E30613] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e5e2] bg-white text-[#666] transition-colors duration-150 hover:border-[#f1c5c9] hover:bg-[#FDE8EA] hover:text-[#E30613] disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
                 >
                   <HugeiconsIcon
                     icon={Delete02Icon}
-                    size={19}
+                    size={18}
                     strokeWidth={1.7}
                   />
                 </button>
@@ -1682,73 +2078,59 @@ export default function ProjectEditorPage() {
             )}
           </div>
 
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="mb-3 flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#E30613]" />
+          <div className="rounded-3xl border border-[#e5e5e2] bg-white p-5 shadow-[0_1px_2px_rgba(17,17,17,0.03)] sm:p-6 lg:p-7">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+              <div className="max-w-3xl">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-full border border-[#ececea] bg-[#fafaf9] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#666]">
+                    {isCreateMode ? "Nouveau" : "Projet"}
+                  </span>
+                  <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#999]">
+                    {isCreateMode ? "Création de projet" : "Édition de projet"}
+                  </span>
+                </div>
 
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#999]">
-                  {isCreateMode ? "Création de projet" : "Édition de projet"}
-                </span>
+                <h1 className="text-3xl font-semibold tracking-[-0.045em] text-[#111] sm:text-4xl lg:text-[44px]">
+                  {title.trim() || "Nouveau projet"}
+                </h1>
+
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#666] sm:text-[15px]">
+                  {isCreateMode
+                    ? "Renseignez les informations essentielles, puis enregistrez le brouillon ou publiez le projet quand il est prêt."
+                    : "Mettez à jour les informations du projet et gérez son contenu de case study depuis un seul endroit."}
+                </p>
               </div>
 
-              <h1 className="text-3xl font-semibold tracking-[-0.045em] text-[#111] sm:text-4xl lg:text-[42px]">
-                {title.trim() ||
-                  "Nouveau projet"}
-              </h1>
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row lg:pt-1">
+                <button
+                  type="button"
+                  disabled={isSaving || projectLoading}
+                  onClick={() => handleSaveProject("DRAFT")}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#dcdcd8] bg-white px-4 text-sm font-medium text-[#111] transition-colors duration-150 hover:border-[#cfcfca] hover:bg-[#fafaf9] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
+                >
+                  <HugeiconsIcon
+                    icon={FloppyDiskIcon}
+                    size={17}
+                    strokeWidth={1.7}
+                    className={isSaving ? "animate-pulse" : ""}
+                  />
+                  {isSaving ? "Enregistrement..." : "Enregistrer le brouillon"}
+                </button>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#666] sm:text-[15px]">
-                Construisez une étude de cas
-                claire, structurée et cohérente
-                avec votre portfolio.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <button
-                type="button"
-                disabled={isSaving || projectLoading}
-                onClick={() =>
-                  handleSaveProject("DRAFT")
-                }
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e5e5e2] bg-white px-4 text-sm font-medium text-[#111] transition-colors duration-150 hover:border-[#d8d8d4] hover:bg-[#fafaf9] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
-              >
-                <HugeiconsIcon
-                  icon={FloppyDiskIcon}
-                  size={17}
-                  strokeWidth={1.7}
-                  className={
-                    isSaving
-                      ? "animate-pulse"
-                      : ""
-                  }
-                />
-
-                {isSaving
-                  ? "Enregistrement..."
-                  : "Enregistrer le brouillon"}
-              </button>
-
-              <button
-                type="button"
-                disabled={isSaving || projectLoading}
-                onClick={() =>
-                  handleSaveProject("PUBLISHED")
-                }
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111] px-4 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#222] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
-              >
-                <HugeiconsIcon
-                  icon={
-                    CheckmarkCircle02Icon
-                  }
-                  size={17}
-                  strokeWidth={1.7}
-                />
-
-                {isSaving
-                  ? "Enregistrement..."
-                  : "Publier le projet"}
-              </button>
+                <button
+                  type="button"
+                  disabled={isSaving || projectLoading}
+                  onClick={() => handleSaveProject("PUBLISHED")}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111] px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#2a2a2a] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613] focus-visible:ring-offset-2"
+                >
+                  <HugeiconsIcon
+                    icon={CheckmarkCircle02Icon}
+                    size={17}
+                    strokeWidth={1.7}
+                  />
+                  {isSaving ? "Enregistrement..." : "Publier le projet"}
+                </button>
+              </div>
             </div>
           </div>
         </header>
@@ -1795,7 +2177,7 @@ export default function ProjectEditorPage() {
                 <p className="text-sm font-medium text-[#111]">
                   {saveState === "success"
                     ? "Opération réussie"
-                    : "Impossible d’enregistrer"}
+                    : "Impossible d'enregistrer"}
                 </p>
 
                 <p className="mt-1 text-xs leading-5 text-[#666]">
@@ -1803,6 +2185,12 @@ export default function ProjectEditorPage() {
                 </p>
               </div>
             </div>
+          </div>
+        )}
+
+        {editorialMessage && (
+          <div className={`mb-5 rounded-xl border px-4 py-3 text-sm ${editorialMessage.startsWith("Erreur") ? "border-red-200 bg-red-50 text-red-700" : "border-[#e5e5e2] bg-white text-[#555]"}`} role={editorialMessage.startsWith("Erreur") ? "alert" : "status"}>
+            {editorialMessage}
           </div>
         )}
 
@@ -1859,7 +2247,7 @@ export default function ProjectEditorPage() {
                   />
 
                   <p className="mt-2 text-xs leading-5 text-[#999]">
-                    Utilisé dans l’URL publique du
+                    Utilisé dans l'URL publique du
                     projet.
                   </p>
                 </div>
@@ -2001,7 +2389,7 @@ export default function ProjectEditorPage() {
                       htmlFor="project-case-study-url"
                       className="mb-2 block text-sm font-medium text-[#111]"
                     >
-                      URL de l’étude de cas
+                      URL de l'étude de cas
                     </label>
 
                     <input
@@ -2021,16 +2409,95 @@ export default function ProjectEditorPage() {
               </div>
             </section>
 
+            {!isCreateMode && projectId && (
+              <ProjectMediaManager
+                projectId={projectId}
+                refreshKey={mediaManagerRefreshKey}
+                onSelectMedia={decisionMediaSelection ? selectDecisionMedia : undefined}
+                onMetadataSaved={(media, previousUrl) => setGallery((current) => current.map((image) => image.mediaId === media.id || image.url === previousUrl ? { ...image, mediaId: media.id, url: media.url, name: media.title || image.name, title: media.title ?? "", alt: media.alt ?? "", width: media.width, height: media.height } : image))}
+                onAddToGallery={(media) => {
+                  setGallery((current) => {
+                    if (current.some((image) => image.url === media.url)) return current;
+                    return [...current, {
+                      id: `gallery-${crypto.randomUUID()}`,
+                      mediaId: media.id,
+                      name: media.title || media.url.split("/").pop() || `Visuel ${current.length + 1}`,
+                      url: media.url,
+                      alt: media.alt ?? "",
+                      title: media.title ?? "",
+                      width: media.width,
+                      height: media.height,
+                      sortOrder: current.length,
+                    }];
+                  });
+                }}
+              />
+            )}
+
+            <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
+              <SectionHeader
+                title="Audience et référencement"
+                description="Ces champs facultatifs servent aux métadonnées de la page et à la description de l'audience visée."
+              />
+              {!editorialSchemaReady && !isCreateMode && <p role="status" className="mb-4 rounded-xl bg-[#fafaf9] p-3 text-sm text-[#777]">Les champs éditoriaux seront enregistrables après la migration du schéma Case Study. Les autres informations du projet restent modifiables.</p>}
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="project-audience" className="mb-2 block text-sm font-medium text-[#111]">Audience</label>
+                  <input id="project-audience" value={audience} onChange={(event) => setAudience(event.target.value)} className={inputClass} placeholder="Ex. Équipes produit et jeunes entreprises" />
+                </div>
+                <div>
+                  <label htmlFor="project-seo-title" className="mb-2 block text-sm font-medium text-[#111]">SEO title</label>
+                  <input id="project-seo-title" value={seoTitle} onChange={(event) => setSeoTitle(event.target.value)} className={inputClass} placeholder="Titre affiché dans les résultats de recherche" />
+                </div>
+                <div>
+                  <label htmlFor="project-seo-description" className="mb-2 block text-sm font-medium text-[#111]">SEO description</label>
+                  <textarea id="project-seo-description" rows={3} value={seoDescription} onChange={(event) => setSeoDescription(event.target.value)} className={textareaClass} placeholder="Résumé de la page pour les moteurs de recherche" />
+                </div>
+                <div>
+                  <label htmlFor="project-seo-image" className="mb-2 block text-sm font-medium text-[#111]">SEO image</label>
+                  <input id="project-seo-image" type="url" value={seoImage} onChange={(event) => setSeoImage(event.target.value)} className={inputClass} placeholder="https://..." />
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" disabled={isCreateMode || editorialBusy || !editorialSchemaReady} onClick={handleSaveEditorialFields} className="min-h-11 rounded-xl bg-[#111] px-4 text-sm font-medium text-white hover:bg-[#333] disabled:opacity-50">{editorialBusy ? "Enregistrement..." : "Enregistrer Audience et SEO"}</button>
+                  {isCreateMode && <span className="text-xs text-[#888]">Enregistrez d'abord le projet.</span>}
+                </div>
+              </div>
+            </section>
+
             <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
               <SectionHeader
                 title="Image de couverture"
-                description="L’image principale du projet utilisée par le portfolio."
+                description="Image principale du projet (affichée sur le portfolio). Importez depuis votre machine ou depuis la bibliothèque."
               />
 
               <div className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111] px-4 text-sm font-medium text-white transition-opacity hover:opacity-85">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                      className="sr-only"
+                      disabled={coverUploading}
+                      onChange={async (event) => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = "";
+                        if (file) await uploadCoverFromMachine(file);
+                      }}
+                    />
+                    {coverUploading ? "Import..." : "Importer depuis ma machine"}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void openLibrary("cover")}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#d8d8d4] bg-white px-4 text-sm font-medium text-[#111] transition-colors hover:bg-[#f7f7f5]"
+                  >
+                    Choisir depuis la bibliothèque
+                  </button>
+                </div>
+
                 <div>
                   <label htmlFor="project-cover-image-url" className="mb-2 block text-sm font-medium text-[#111]">
-                    URL de l’image hébergée
+                    Ou URL de l'image
                   </label>
                   <input
                     id="project-cover-image-url"
@@ -2038,11 +2505,11 @@ export default function ProjectEditorPage() {
                     inputMode="url"
                     value={coverImage?.url ?? ""}
                     onChange={(event) => updateCoverImageUrl(event.target.value)}
-                    placeholder="https://ik.imagekit.io/votre-espace/farmbridge-cover.webp"
+                    placeholder="https://... ou /api/gallery/..."
                     className={inputClass}
                   />
                   <p className="mt-2 text-xs leading-5 text-[#999]">
-                    Téléversez d’abord l’image dans ImageKit, puis collez ici son URL publique complète. Cette URL sera enregistrée dans Project.coverImage.
+                    Vous pouvez aussi coller une URL (ImageKit, lien externe, ou URL de la bibliothèque). Cette valeur est enregistrée dans le projet.
                   </p>
                 </div>
 
@@ -2051,7 +2518,7 @@ export default function ProjectEditorPage() {
                     <div className="relative aspect-[16/9] overflow-hidden bg-[#efefec]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={coverImage.url}
+                        src={getGalleryImageUrl(coverImage.url)}
                         alt={coverImage.name}
                         className="h-full w-full object-cover"
                         onError={(event) => {
@@ -2062,22 +2529,22 @@ export default function ProjectEditorPage() {
                         }}
                       />
                       <span className="absolute left-3 top-3 rounded-full bg-[#111] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-white">
-                        Couverture
+                        Repli historique
                       </span>
                     </div>
                     <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-[#111]">{coverImage.name}</p>
-                        <p className="mt-1 break-all text-xs text-[#999]">URL conservée dans la base de données.</p>
+                        <p className="mt-1 break-all text-xs text-[#999]">{coverImage.url}</p>
                       </div>
-                      <RemoveButton label="Supprimer l’image de couverture" onClick={removeCoverImage} />
+                      <RemoveButton label="Supprimer l'image de couverture" onClick={removeCoverImage} />
                     </div>
                   </div>
                 ) : (
                   <div className="flex min-h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-[#d8d8d4] bg-[#fafaf9] px-6 text-center">
                     <HugeiconsIcon icon={Upload01Icon} size={22} strokeWidth={1.7} className="mb-3 text-[#999]" />
                     <p className="text-sm font-medium text-[#111]">Aucune couverture renseignée</p>
-                    <p className="mt-1 text-xs leading-5 text-[#999]">Ajoutez l’URL de votre image ImageKit ci-dessus.</p>
+                    <p className="mt-1 text-xs leading-5 text-[#999]">Importez depuis votre machine ou choisissez une image de la bibliothèque.</p>
                   </div>
                 )}
               </div>
@@ -2085,7 +2552,7 @@ export default function ProjectEditorPage() {
 
             <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
               <SectionHeader
-                title="Vue d’ensemble"
+                title="Vue d'ensemble"
                 description="Présentez le contexte, le problème et les objectifs du projet."
               />
 
@@ -2158,8 +2625,27 @@ export default function ProjectEditorPage() {
                     className={textareaClass}
                   />
                 </div>
+
+                <div className="border-t border-[#ececea] pt-5">
+                  <label htmlFor="overview-story" className="mb-2 block text-sm font-medium text-[#111]">Story</label>
+                  <textarea id="overview-story" rows={6} value={story} onChange={(event) => setStory(event.target.value)} className={textareaClass} placeholder="Racontez l'histoire du projet, de son contexte aux choix qui ont guidé le travail..." />
+                  {!editorialSchemaReady && !isCreateMode && <p role="status" className="mt-2 text-xs text-[#888]">Story sera enregistrable après la migration du schéma Case Study.</p>}
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <button type="button" disabled={isCreateMode || editorialBusy || !editorialSchemaReady} onClick={handleSaveStory} className="min-h-11 rounded-xl border border-[#d8d8d4] bg-white px-4 text-sm font-medium text-[#111] hover:bg-[#fafaf9] disabled:opacity-50">{editorialBusy ? "Enregistrement..." : "Enregistrer Story"}</button>
+                    <span className="text-xs text-[#888]">Cette sauvegarde ne modifie que Story.</span>
+                  </div>
+                </div>
               </div>
             </section>
+
+            <CaseStudySectionSettings
+              projectId={isCreateMode ? "new" : projectId}
+              settings={sectionSettings}
+              schemaReady={editorialSchemaReady}
+              initialized={sectionsInitialized}
+              onSettingsChange={setSectionSettings}
+              onInitialized={setSectionsInitialized}
+            />
 
             <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
               <SectionHeader
@@ -2363,7 +2849,7 @@ export default function ProjectEditorPage() {
                           />
 
                           <RemoveButton
-                            label={`Supprimer l’étape ${
+                            label={`Supprimer l'étape ${
                               index + 1
                             }`}
                             onClick={() =>
@@ -2381,7 +2867,7 @@ export default function ProjectEditorPage() {
                             htmlFor={`approach-title-${step.id}`}
                             className="mb-2 block text-sm font-medium text-[#111]"
                           >
-                            Titre de l’étape
+                            Titre de l'étape
                           </label>
 
                           <input
@@ -2440,79 +2926,43 @@ export default function ProjectEditorPage() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
-              <SectionHeader
-                title="Résultats"
-                description="Mettez en avant les résultats, impacts ou enseignements importants du projet."
-                action={
-                  <AddButton
-                    onClick={addResult}
-                  >
-                    Ajouter un résultat
-                  </AddButton>
-                }
+            {!isCreateMode && projectId && (
+              <ProjectDecisionsEditor
+                projectId={projectId}
+                mediaSelectionDecisionId={decisionMediaSelection?.decisionId ?? null}
+                onRequestMediaSelection={(decisionId, mediaIds) => setDecisionMediaSelection({ decisionId, mediaIds })}
+                onMediaSelectionCancel={() => setDecisionMediaSelection(null)}
+                mediaRefreshKey={mediaManagerRefreshKey}
               />
+            )}
 
-              <div className="space-y-3">
-                {results.map(
-                  (
-                    result,
-                    index,
-                  ) => (
-                    <div
-                      key={result.id}
-                      className="rounded-2xl border border-[#e5e5e2] bg-[#fafaf9] p-4 sm:p-5"
-                    >
-                      <div className="mb-4 flex items-center justify-between gap-3">
-                        <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#999]">
-                          Résultat{" "}
-                          {String(
-                            index + 1,
-                          ).padStart(
-                            2,
-                            "0",
-                          )}
-                        </span>
+            {!isCreateMode && projectId && (
+              <ProjectVisualSystemEditor projectId={projectId} />
+            )}
 
-                        <RemoveButton
-                          label={`Supprimer le résultat ${
-                            index + 1
-                          }`}
-                          onClick={() =>
-                            removeResult(
-                              result.id,
-                            )
-                          }
-                        />
-                      </div>
+            {!isCreateMode && projectId && (
+              <ProjectStructureEditor projectId={projectId} />
+            )}
 
-                      <label
-                        htmlFor={`result-content-${result.id}`}
-                        className="mb-2 block text-sm font-medium text-[#111]"
-                      >
-                        Description du résultat
-                      </label>
+            {!isCreateMode && projectId && (
+              <ProjectBuildEditor projectId={projectId} />
+            )}
 
-                      <textarea
-                        id={`result-content-${result.id}`}
-                        rows={3}
-                        value={
-                          result.content
-                        }
-                        onChange={(event) =>
-                          updateResult(
-                            result.id,
-                            event.target.value,
-                          )
-                        }
-                        placeholder="Ex. Amélioration de l’expérience utilisateur grâce à une navigation simplifiée..."
-                        className={textareaClass}
-                      />
-                    </div>
-                  ),
-                )}
-              </div>
-            </section>
+            {!isCreateMode && projectId && (
+              <ProjectFiguresEditor projectId={projectId} />
+            )}
+
+            {!isCreateMode && projectId && (
+              <ProjectResultsEditor projectId={projectId} />
+            )}
+
+            {!isCreateMode && projectId && (
+              <ProjectNextProjectEditor projectId={projectId} />
+            )}
+
+            {!isCreateMode && projectId && (
+              <ProjectCtaEditor projectId={projectId} />
+            )}
 
             <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
               <SectionHeader
@@ -2539,7 +2989,7 @@ export default function ProjectEditorPage() {
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-[#999]">
-                    Ajoutez d’abord des compétences
+                    Ajoutez d'abord des compétences
                     dans la base de données.
                   </p>
                 </div>
@@ -2662,45 +3112,114 @@ export default function ProjectEditorPage() {
             <section className="rounded-2xl border border-[#e5e5e2] bg-white p-5 sm:p-6 lg:p-7">
               <SectionHeader
                 title="Galerie"
-                description="Ajoutez les visuels complémentaires de votre étude de cas."
+                description="Ajoutez les visuels de l'étude de cas. Importez depuis votre machine ou depuis la bibliothèque."
               />
 
-              <div className="mb-5 rounded-2xl border border-[#e5e5e2] bg-[#fafaf9] p-4">
-                <label htmlFor="project-gallery-image-url" className="mb-2 block text-sm font-medium text-[#111]">
-                  URL d’un visuel ImageKit
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="project-gallery-image-url"
-                    type="url"
-                    inputMode="url"
-                    value={galleryUrlDraft}
-                    onChange={(event) => {
-                      setGalleryUrlDraft(event.target.value);
-                      setGalleryUrlError(null);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        handleAddGalleryUrl();
-                      }
-                    }}
-                    placeholder="https://ik.imagekit.io/votre-espace/farmbridge-screen.webp"
-                    className={inputClass}
-                  />
-                  <button type="button" onClick={handleAddGalleryUrl} className="min-h-12 shrink-0 rounded-xl bg-[#111] px-4 text-sm font-medium text-white transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613]">
-                    Ajouter
+              {slug === "avenoir" && (
+                <div className="mb-5 rounded-2xl border border-dashed border-[#d8d8d4] bg-[#fafaf9] p-4">
+                  <p className="text-sm font-medium text-[#111]">
+                    Emplacements visuels préparés — assets réels en attente
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-[#777]">
+                    Aucune image fictive n&apos;est associée. Importez les captures réelles
+                    dans l&apos;ordre ci-dessous (galerie 01–08) et saisissez le titre suggéré
+                    dans le champ titre de chaque visuel ajouté.
+                  </p>
+                  <ol className="mt-3 space-y-3">
+                    {AVENOIR_PLANNED_VISUAL_SLOTS.map((slot, index) => {
+                      const status =
+                        slot.statusKind === "cover"
+                          ? coverImage?.url
+                            ? "Asset ajouté"
+                            : "En attente de l'asset réel"
+                          : slot.statusKind === "mainVisual"
+                            ? "En attente — à définir dans le référentiel médias ci-dessus (« Définir visuel principal »)"
+                            : gallery.length > 0
+                              ? `${gallery.length} visuel(s) en galerie — vérifier l'ordre d'ajout par rapport aux emplacements 01–08`
+                              : "En attente de l'asset réel";
+                      return (
+                        <li key={slot.title} className="border-t border-[#e5e5e2] pt-3 text-xs leading-5 text-[#555]">
+                          <p className="text-[#111]">
+                            <span aria-hidden="true" className="mr-2 font-semibold text-[#999]">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <strong>{slot.section}</strong> — {slot.title}
+                          </p>
+                          <p className="mt-1">{slot.caption}</p>
+                          <p className="mt-1 text-[#777]">
+                            Objectif : {slot.purpose} · Type recommandé : {slot.recommendedType}
+                          </p>
+                          <p className="mt-1 text-[#777]">Statut : {status}</p>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              )}
+
+              <div className="mb-5 space-y-4 rounded-2xl border border-[#e5e5e2] bg-[#fafaf9] p-4">
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111] px-4 text-sm font-medium text-white transition-opacity hover:opacity-85">
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                      className="sr-only"
+                      disabled={galleryUploading}
+                      onChange={async (event) => {
+                        const files = event.currentTarget.files;
+                        event.currentTarget.value = "";
+                        if (files && files.length > 0) await uploadGalleryFromMachine(files);
+                      }}
+                    />
+                    {galleryUploading ? "Import..." : "Importer depuis ma machine"}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void openLibrary("gallery")}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#d8d8d4] bg-white px-4 text-sm font-medium text-[#111] transition-colors hover:bg-[#f7f7f5]"
+                  >
+                    Choisir depuis la bibliothèque
                   </button>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-[#999]">Ajoutez une URL à la fois. Les visuels ajoutés ici seront enregistrés avec l’étude de cas.</p>
-                {galleryUrlError && <p role="alert" className="mt-2 text-xs font-medium text-[#E30613]">{galleryUrlError}</p>}
+
+                <div>
+                  <label htmlFor="project-gallery-image-url" className="mb-2 block text-sm font-medium text-[#111]">
+                    Ou ajouter par URL
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="project-gallery-image-url"
+                      type="url"
+                      inputMode="url"
+                      value={galleryUrlDraft}
+                      onChange={(event) => {
+                        setGalleryUrlDraft(event.target.value);
+                        setGalleryUrlError(null);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          handleAddGalleryUrl();
+                        }
+                      }}
+                      placeholder="https://... ou /api/gallery/..."
+                      className={inputClass}
+                    />
+                    <button type="button" onClick={handleAddGalleryUrl} className="min-h-12 shrink-0 rounded-xl border border-[#d8d8d4] bg-white px-4 text-sm font-medium text-[#111] transition-colors hover:bg-[#f7f7f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E30613]">
+                      Ajouter l'URL
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-[#999]">Les visuels ajoutés (upload, bibliothèque ou URL) seront enregistrés dans le projet.</p>
+                  {galleryUrlError && <p role="alert" className="mt-2 text-xs font-medium text-[#E30613]">{galleryUrlError}</p>}
+                </div>
               </div>
 
               {gallery.length === 0 ? (
                 <div className="flex min-h-32 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-[#d8d8d4] bg-[#fafaf9] px-6 text-center">
                   <HugeiconsIcon icon={Upload01Icon} size={20} strokeWidth={1.7} className="mb-3 text-[#999]" />
                   <p className="text-sm font-medium text-[#111]">La galerie est vide</p>
-                  <p className="mt-1 text-xs leading-5 text-[#999]">Collez une URL ImageKit dans le champ ci-dessus.</p>
+                  <p className="mt-1 text-xs leading-5 text-[#999]">Importez des images depuis votre machine ou la bibliothèque.</p>
                 </div>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -2716,7 +3235,7 @@ export default function ProjectEditorPage() {
                         <div className="relative aspect-[4/3] overflow-hidden bg-[#efefec]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={image.url}
+                            src={getGalleryImageUrl(image.url)}
                             alt={
                               image.alt ||
                               image.name
@@ -2765,7 +3284,7 @@ export default function ProjectEditorPage() {
                                   event.target.value,
                                 )
                               }
-                              placeholder="Décrire l’image"
+                              placeholder="Décrire l'image"
                               className="min-h-10 w-full rounded-lg border border-[#e5e5e2] bg-white px-3 text-xs text-[#111] outline-none focus:border-[#111]"
                             />
                           </div>
@@ -2798,7 +3317,7 @@ export default function ProjectEditorPage() {
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
-                                aria-label="Déplacer l’image vers la gauche"
+                                aria-label="Déplacer l'image vers la gauche"
                                 disabled={
                                   index === 0
                                 }
@@ -2823,7 +3342,7 @@ export default function ProjectEditorPage() {
 
                               <button
                                 type="button"
-                                aria-label="Déplacer l’image vers la droite"
+                                aria-label="Déplacer l'image vers la droite"
                                 disabled={
                                   index ===
                                   gallery.length -
@@ -2921,7 +3440,7 @@ export default function ProjectEditorPage() {
                           : status ===
                               "ARCHIVED"
                             ? "Ce projet sera conservé mais retiré du portfolio public."
-                            : "Ce projet n’est pas encore visible sur votre portfolio public."}
+                            : "Ce projet n'est pas encore visible sur votre portfolio public."}
                       </p>
                     </div>
                   </div>
@@ -3078,6 +3597,69 @@ export default function ProjectEditorPage() {
           </aside>
         </div>
       </div>
+
+      {libraryOpen && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="Bibliotheque media" onClick={() => setLibraryOpen(false)}>
+          <div className="max-h-[85vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#e5e5e2] bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 border-b border-[#ececea] px-5 py-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#E30613]">Bibliotheque</p>
+                <h3 className="mt-1 text-lg font-semibold tracking-[-0.02em] text-[#111]">
+                  {libraryTarget === "cover" ? "Choisir une image de couverture" : "Ajouter des visuels depuis la bibliotheque"}
+                </h3>
+                <p className="mt-1 text-xs text-[#777]">Selectionnez une image existante (galerie) pour l&apos;utiliser dans le projet.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(false)}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e5e2] text-[#555] hover:bg-[#f7f7f5]"
+                aria-label="Fermer"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5" style={{ maxHeight: "calc(85vh - 88px)" }}>
+              {libraryLoading ? (
+                <p className="py-10 text-center text-sm text-[#777]">Chargement de la bibliotheque...</p>
+              ) : libraryError ? (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{libraryError}</p>
+              ) : libraryItems.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#d8d8d4] bg-[#fafaf9] px-6 py-10 text-center">
+                  <p className="text-sm font-medium text-[#111]">Aucune image dans la bibliotheque</p>
+                  <p className="mt-1 text-xs text-[#777]">Ajoutez d&apos;abord des visuels dans la Galerie, ou importez depuis votre machine.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {libraryItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      disabled={librarySelectionId !== null}
+                      aria-busy={librarySelectionId === item.id}
+                      onClick={() => void pickFromLibrary(item)}
+                      className="group overflow-hidden rounded-xl border border-[#e5e5e2] bg-[#fafaf9] text-left transition hover:border-[#111] disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <div className="aspect-[4/3] overflow-hidden bg-[#efefec]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={getGalleryImageUrl(item.imageUrl)}
+                          alt={item.imageAlt || item.title}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="px-3 py-2">
+                        <p className="truncate text-xs font-medium text-[#222]">{librarySelectionId === item.id ? "Sélection en cours..." : item.title}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -284,7 +284,7 @@ export default function NotFound() {
                 This page
               </span>{" "}
               <span className="font-normal text-[var(--portfolio-text-secondary)]">
-                doesn't exist.
+                doesn&apos;t exist.
               </span>
             </h1>
 

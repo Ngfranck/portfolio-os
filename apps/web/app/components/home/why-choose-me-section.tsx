@@ -676,7 +676,6 @@ export function WhyChooseMeSection() {
               <article
                 key={reason.number}
                 data-why-reason
-                data-cursor="view"
                 className="
                   portfolio-paper-card
                   group

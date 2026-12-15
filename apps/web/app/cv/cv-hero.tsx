@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -90,32 +91,21 @@ export function CVHero() {
                 dark:shadow-none
               "
             >
-              <div
-                className="
-                  relative
-                  h-full
-                  w-full
-                  overflow-hidden
-                  rounded-[var(--portfolio-radius-md)]
-                  bg-[var(--portfolio-dark)]
-                "
-              >
-                <img
-                  src="/images/about/photo-franck.jpg"
-                  alt="Ngoka Franck — Web & Brand Designer"
-                  className="
-                    absolute
-                    inset-0
-                    h-full
-                    w-full
-                    object-cover
-                    grayscale
-                    transition-transform
-                    duration-700
-                    ease-out
-                    group-hover:scale-[1.025]
-                  "
-                />
+                <div className="relative aspect-[4/4.7] overflow-hidden rounded-[var(--portfolio-radius-md)] bg-[var(--portfolio-dark)]">
+                  <Image
+                    src="/images/about/photo-franck.jpg"
+                    alt="Ngoka Franck — Web & Brand Designer"
+                    fill
+                    priority
+                    className="
+                      object-cover
+                      grayscale
+                      transition-transform
+                      duration-700
+                      ease-out
+                      group-hover:scale-[1.025]
+                    "
+                  />
 
                 {/* Image overlay */}
 

@@ -472,12 +472,11 @@ export function ContactSection({
     transition-colors
     duration-[var(--portfolio-motion-fast)]
     placeholder:text-[var(--portfolio-text-muted)]
-    focus:border-black/20
+    focus:border-[var(--portfolio-border-strong)]
     focus-visible:ring-2
-    focus-visible:ring-black/10
+    focus-visible:ring-[var(--portfolio-overlay-strong)]
     focus-visible:ring-offset-2
-    dark:focus:border-white/25
-    dark:focus-visible:ring-white/10
+    focus-visible:ring-offset-[var(--portfolio-background)]
   `;
 
   const labelClassName = `
