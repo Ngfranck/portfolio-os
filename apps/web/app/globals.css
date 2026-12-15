@@ -2823,13 +2823,13 @@ a {
 }
 
 .language-switcher-anchor {
-  margin-top: 0;
-  align-self: center;
+  margin-top: 4px;
+  align-self: flex-start;
 }
 
 @media (min-width: 768px) {
   .language-switcher-anchor {
-    margin-top: 0;
+    margin-top: 5px;
   }
 
   .language-switcher-button {
