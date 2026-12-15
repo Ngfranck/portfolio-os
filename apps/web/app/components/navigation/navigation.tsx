@@ -326,11 +326,11 @@ useEffect(() => {
           }
         `}
       >
-        <div className="relative z-10 flex w-full items-center justify-center">
+        <div className="relative z-10 flex w-full items-center justify-between">
           {/* NAVIGATION */}
 
-          <div className="flex items-center">
-            <div className="flex items-center gap-6">
+          <div className="flex w-full items-center justify-between">
+            <div className="flex items-center gap-1.5">
               {navigationItems.map((item) => {
                 const isActive =
                   item.href === "/about"
@@ -347,7 +347,7 @@ useEffect(() => {
                     aria-current={ariaCurrent}
                     data-cursor="magnetic"
                     className={`
-                      group relative flex h-8 items-center
+                      group relative flex h-8 items-center rounded-full px-3.5
                       font-display text-[12px] font-medium
                       tracking-[-0.01em]
                       transition-colors
@@ -359,48 +359,26 @@ useEffect(() => {
                       focus-visible:ring-offset-transparent
                       ${
                         isActive
-                          ? darkMode
-                            ? "text-white"
-                            : "text-[var(--portfolio-text-primary)]"
+                          ? "bg-black/80 text-white"
                           : darkMode
-                            ? "text-white/55 hover:text-white"
-                            : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
+                            ? "text-white/55 hover:bg-black/60 hover:text-white"
+                            : "text-[var(--portfolio-text-secondary)] hover:bg-black/60 hover:text-white"
                       }
                     `}
                   >
                     {item.label}
-
-                    {/* INDICATEUR DE SECTION ACTIVE */}
-
-                    <span
-                      aria-hidden="true"
-                      className={`
-                        absolute bottom-[3px] left-1/2
-                        h-[3px] w-[3px]
-                        -translate-x-1/2 rounded-full
-                        transition-transform
-                        duration-[var(--portfolio-motion-fast)]
-                        ease-out
-                        group-hover:scale-100
-                        ${isActive ? "scale-100" : "scale-0"}
-                        ${
-                          darkMode
-                            ? "bg-white"
-                            : "bg-[var(--portfolio-text-primary)]"
-                        }
-                      `}
-                    />
                   </Link>
                 );
               })}
             </div>
 
+            <div className="flex items-center">
             {/* SEPARATEUR */}
 
             <span
               aria-hidden="true"
               className={`
-                mx-3 h-5 w-px
+                mx-2 h-5 w-px
                 ${
                   darkMode
                     ? "bg-white/10"
@@ -438,7 +416,7 @@ useEffect(() => {
 
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}
-                size={15}
+                size={13}
                 strokeWidth={1.8}
                 color="var(--portfolio-accent)"
                 aria-hidden="true"
@@ -454,6 +432,7 @@ useEffect(() => {
             {/* THEME */}
 
             <ThemeToggle theme={theme} onCycle={cycleTheme} />
+            </div>
           </div>
         </div>
       </nav>
@@ -492,7 +471,7 @@ useEffect(() => {
       >
         {/* MOBILE HEADER */}
 
-        <div className="relative z-10 flex h-[64px] items-center px-4">
+        <div className="relative z-10 flex h-[56px] items-center px-4">
           {/* LOGO */}
 
           <Link
@@ -517,7 +496,7 @@ useEffect(() => {
               width={120}
               height={40}
               className={`
-                h-auto w-[72px]
+                h-auto w-[64px]
                 transition-all
                 duration-[var(--portfolio-motion-normal)]
                 ${darkMode ? "brightness-0 invert" : ""}
@@ -546,7 +525,7 @@ useEffect(() => {
               }
               data-cursor="magnetic"
               className={`
-                flex h-[40px] w-[40px]
+                flex h-[36px] w-[36px]
                 items-center justify-center
                 rounded-full
                 transition-all
@@ -567,7 +546,7 @@ useEffect(() => {
                     ? Cancel01Icon
                     : Menu01Icon
                 }
-                size={20}
+                size={18}
                 strokeWidth={1.7}
                 aria-hidden="true"
               />
@@ -626,8 +605,8 @@ useEffect(() => {
                     aria-current={ariaCurrent}
                     data-cursor="magnetic"
                     className={`
-                      group flex h-[52px] items-center
-                      font-display text-[15px] font-medium
+                      group -mx-3 flex h-[44px] items-center rounded-full px-3
+                      font-display text-[14px] font-medium
                       transition-colors
                       duration-[var(--portfolio-motion-fast)]
                       focus-visible:outline-none
@@ -635,35 +614,14 @@ useEffect(() => {
                       focus-visible:ring-[var(--portfolio-accent)]
                       ${
                         isActive
-                          ? darkMode
-                            ? "text-white"
-                            : "text-[var(--portfolio-text-primary)]"
+                          ? "bg-black/80 text-white"
                           : darkMode
-                            ? "text-white/65 hover:text-white"
-                            : "text-[var(--portfolio-text-secondary)] hover:text-[var(--portfolio-text-primary)]"
+                            ? "text-white/65 hover:bg-black/60 hover:text-white"
+                            : "text-[var(--portfolio-text-secondary)] hover:bg-black/60 hover:text-white"
                       }
                     `}
                   >
                     <span>{item.label}</span>
-
-                    {/* POINT */}
-
-                    <span
-                      aria-hidden="true"
-                      className={`
-                        ml-2 h-[3px] w-[3px]
-                        rounded-full
-                        transition-transform
-                        duration-[var(--portfolio-motion-fast)]
-                        group-hover:scale-100
-                        ${isActive ? "scale-100" : "scale-0"}
-                        ${
-                          darkMode
-                            ? "bg-white"
-                            : "bg-[var(--portfolio-text-primary)]"
-                        }
-                      `}
-                    />
                   </Link>
                 );
               })}
@@ -672,7 +630,7 @@ useEffect(() => {
 
               <div
                 className={`
-                  mt-2 flex items-center gap-5 border-t pt-4
+                  mt-2 flex items-center gap-4 border-t pt-4
                   ${
                     darkMode
                       ? "border-white/[0.08]"
@@ -768,14 +726,18 @@ useEffect(() => {
             href="/#home"
             aria-label="Go to the homepage"
             data-cursor="magnetic"
-            className="pointer-events-auto absolute left-4 top-0 flex h-[52px] items-center transition-opacity duration-[var(--portfolio-motion-fast)] hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portfolio-accent)] focus-visible:ring-offset-2 sm:left-6 lg:left-8"
+            className={`pointer-events-auto absolute left-4 top-0 flex h-[52px] items-center rounded-full border px-5 backdrop-blur-[22px] backdrop-saturate-[150%] transition-all duration-[var(--portfolio-motion-normal)] hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portfolio-accent)] focus-visible:ring-offset-2 sm:left-6 lg:left-8 ${
+              darkMode
+                ? "border-white/[0.08] bg-[var(--portfolio-surface)]/80 shadow-[0_12px_40px_rgba(0,0,0,0.22)]"
+                : "border-black/[0.055] bg-[var(--portfolio-surface)]/80 shadow-[0_12px_40px_rgba(0,0,0,0.055)]"
+            }`}
           >
             <img
               src="/images/logo/logo.svg"
               alt="Gonar.ui"
               width={120}
               height={40}
-              className={`h-auto w-[78px] transition-all duration-[var(--portfolio-motion-normal)] ${darkMode ? "brightness-0 invert" : ""}`}
+              className={`h-auto w-[68px] transition-all duration-[var(--portfolio-motion-normal)] ${darkMode ? "brightness-0 invert" : ""}`}
             />
           </Link>
         </div>

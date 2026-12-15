@@ -120,6 +120,7 @@ export function usePenToolCursor() {
 
     const pointer = { x: -100, y: -100 };
     const nibPos = { x: -100, y: -100 };
+    const anchorPos = { x: -100, y: -100 };
     const pillPos = { x: -100, y: -100 };
 
     let currentMode: CursorMode = "default";
@@ -130,8 +131,8 @@ export function usePenToolCursor() {
     let magneticTarget: HTMLElement | null = null;
     let activeInteractiveElement: Element | null = null;
 
-    // Align the SVG tip (1.5, 1.5 in 24x24 viewBox) with the true pointer hotspot
-    const tipOffset = -1.5;
+    // Center the 6px dot on the true pointer hotspot
+    const tipOffset = -3;
 
     gsap.set(cursor, { opacity: 0 });
     gsap.set(anchor, { xPercent: -50, yPercent: -50, scale: 0.4, opacity: 0 });
@@ -177,12 +178,10 @@ export function usePenToolCursor() {
     };
 
     const positionElements = () => {
-      const modeHasAnchor =
-        currentMode !== "default" && currentMode !== "native";
-      const nibSnapOffset = modeHasAnchor ? 3 : 0;
+      const nibSnapOffset = 0;
 
-      setAnchorX(nibPos.x);
-      setAnchorY(nibPos.y);
+      setAnchorX(anchorPos.x);
+      setAnchorY(anchorPos.y);
       setNibX(nibPos.x + tipOffset + nibSnapOffset);
       setNibY(nibPos.y + tipOffset + nibSnapOffset);
 
@@ -304,11 +303,14 @@ export function usePenToolCursor() {
     };
 
     const tick = () => {
-      const nibFactor = prefersReducedMotion ? 1 : 0.38;
+      const nibFactor = prefersReducedMotion ? 1 : 0.45;
+      const anchorFactor = prefersReducedMotion ? 1 : 0.16;
       const pillFactor = prefersReducedMotion ? 1 : 0.22;
 
       nibPos.x += (pointer.x - nibPos.x) * nibFactor;
       nibPos.y += (pointer.y - nibPos.y) * nibFactor;
+      anchorPos.x += (pointer.x - anchorPos.x) * anchorFactor;
+      anchorPos.y += (pointer.y - anchorPos.y) * anchorFactor;
       pillPos.x += (pointer.x - pillPos.x) * pillFactor;
       pillPos.y += (pointer.y - pillPos.y) * pillFactor;
 
@@ -317,12 +319,16 @@ export function usePenToolCursor() {
       const settled =
         Math.abs(pointer.x - nibPos.x) < 0.1 &&
         Math.abs(pointer.y - nibPos.y) < 0.1 &&
+        Math.abs(pointer.x - anchorPos.x) < 0.1 &&
+        Math.abs(pointer.y - anchorPos.y) < 0.1 &&
         Math.abs(pointer.x - pillPos.x) < 0.1 &&
         Math.abs(pointer.y - pillPos.y) < 0.1;
 
       if (settled) {
         nibPos.x = pointer.x;
         nibPos.y = pointer.y;
+        anchorPos.x = pointer.x;
+        anchorPos.y = pointer.y;
         pillPos.x = pointer.x;
         pillPos.y = pointer.y;
         positionElements();
@@ -373,6 +379,8 @@ export function usePenToolCursor() {
       if (!isVisible) {
         nibPos.x = event.clientX;
         nibPos.y = event.clientY;
+        anchorPos.x = event.clientX;
+        anchorPos.y = event.clientY;
         pillPos.x = event.clientX;
         pillPos.y = event.clientY;
       }

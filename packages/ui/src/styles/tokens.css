@@ -73,9 +73,9 @@
      CUSTOM CURSOR (PEN TOOL)
      ========================================================= */
 
-  --portfolio-cursor-size: 22px;
-  --portfolio-cursor-anchor-size: 6px;
-  --portfolio-cursor-pill-height: 28px;
+--portfolio-cursor-size: 6px;
+--portfolio-cursor-anchor-size: 28px;
+--portfolio-cursor-pill-height: 26px;
   --portfolio-cursor-fill: var(--portfolio-text-primary);
   --portfolio-cursor-stroke: var(--portfolio-background);
   --portfolio-cursor-surface: color-mix(in srgb, var(--portfolio-dark) 92%, transparent);
