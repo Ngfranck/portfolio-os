@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -51,20 +52,17 @@ export function CVProfile() {
               bg-[var(--portfolio-dark)]
             "
           >
-<img
-  src="/images/about/photo-franck.jpg"
-  alt="Ngoka Franck Junior"
-  className="
-    absolute
-    inset-0
-    h-full
-    w-full
-    object-cover
-    grayscale
-    transition-transform
-    duration-700
-  "
-/>
+            <Image
+              src="/images/about/photo-franck.jpg"
+              alt="Ngoka Franck Junior"
+              fill
+              className="
+                object-cover
+                grayscale
+                transition-transform
+                duration-700
+              "
+            />
 
             {/* Availability */}
 

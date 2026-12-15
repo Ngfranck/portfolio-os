@@ -70,6 +70,20 @@
   --portfolio-shadow-lg: 0 24px 60px var(--portfolio-overlay-strong);
 
   /* =========================================================
+     CUSTOM CURSOR (PEN TOOL)
+     ========================================================= */
+
+  --portfolio-cursor-size: 22px;
+  --portfolio-cursor-anchor-size: 6px;
+  --portfolio-cursor-pill-height: 28px;
+  --portfolio-cursor-fill: var(--portfolio-text-primary);
+  --portfolio-cursor-stroke: var(--portfolio-background);
+  --portfolio-cursor-surface: color-mix(in srgb, var(--portfolio-dark) 92%, transparent);
+  --portfolio-cursor-border: var(--portfolio-border-strong);
+  --portfolio-cursor-text: var(--portfolio-dark-text);
+  --portfolio-cursor-shadow: var(--portfolio-shadow-sm);
+
+  /* =========================================================
      SECTION SPACING
      ========================================================= */
 
@@ -91,6 +105,10 @@
   --portfolio-motion-fast: 150ms;
   --portfolio-motion-normal: 250ms;
   --portfolio-motion-slow: 500ms;
+
+  --portfolio-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --portfolio-ease-smooth: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --portfolio-ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
   /* =========================================================
      TYPOGRAPHY

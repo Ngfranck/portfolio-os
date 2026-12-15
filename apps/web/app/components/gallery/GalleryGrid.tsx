@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -57,16 +58,17 @@ function GalleryCardContent({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[1.35rem] bg-[#d9d8d3] shadow-[0_18px_45px_-34px_rgba(0,0,0,0.28)] ${
+      className={`relative overflow-hidden rounded-[1.35rem] border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] shadow-[var(--portfolio-shadow-sm)] ${
         ASPECT_CLASSES[item.layout] ?? ASPECT_CLASSES.PORTRAIT
       }`}
     >
-      <img
+      <Image
         src={item.imageUrl}
         alt={item.imageAlt}
+        fill
+        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
         loading={index === 0 ? "eager" : "lazy"}
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
       />
     </div>
   );
@@ -189,6 +191,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
                 <button
                   type="button"
                   aria-label={`Preview image: ${item.title}`}
+                  data-cursor="view"
                   onClick={() => setPreview(item)}
                   className="absolute inset-0 z-10 w-full rounded-[1.35rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portfolio-accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--portfolio-background)]"
                 />
@@ -208,6 +211,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Open ${item.title} in a new tab`}
+                      data-cursor="open"
                       className={linkClasses}
                     >
                       <ExternalArrow />
@@ -271,7 +275,7 @@ export function GalleryGrid({ items, variant = "page" }: GalleryGridProps) {
             >
               ×
             </button>
-            <img
+            <Image
               src={preview.imageUrl}
               alt={preview.imageAlt}
               className="max-h-[78vh] max-w-[94vw] rounded-xl object-contain sm:max-h-[82vh]"

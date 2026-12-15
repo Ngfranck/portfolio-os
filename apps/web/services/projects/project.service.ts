@@ -43,21 +43,95 @@ const projectInclude = {
       skill: true,
     },
   },
+
+  coverMedia: true,
 } as const;
 
-/**
- * Récupère tous les projets.
- *
- * Utilisé principalement par le dashboard admin.
- */
-export async function getAllProjects() {
-  return prisma.project.findMany({
-    include: projectInclude,
+const projectIncludeForCaseStudy = {
+  ...projectInclude,
+  caseStudySections: {
     orderBy: {
-      createdAt: "desc",
+      sortOrder: "asc" as const,
     },
-  });
-}
+  },
+
+  decisions: {
+    orderBy: {
+      sortOrder: "asc" as const,
+    },
+    include: {
+      media: {
+        orderBy: {
+          sortOrder: "asc" as const,
+        },
+        include: {
+          media: true,
+        },
+      },
+    },
+  },
+
+  visualSystem: {
+    include: {
+      colors: {
+        orderBy: {
+          sortOrder: "asc" as const,
+        },
+      },
+      fonts: {
+        orderBy: {
+          sortOrder: "asc" as const,
+        },
+      },
+    },
+  },
+
+  pageStructure: {
+    include: {
+      pages: {
+        orderBy: {
+          sortOrder: "asc" as const,
+        },
+      },
+    },
+  },
+
+  build: {
+    include: {
+      notes: {
+        orderBy: {
+          sortOrder: "asc" as const,
+        },
+      },
+    },
+  },
+
+  figures: {
+    include: {
+      items: {
+        orderBy: {
+          sortOrder: "asc" as const,
+        },
+      },
+    },
+  },
+
+  cta: true,
+
+  manualNextProject: {
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      shortDescription: true,
+      coverImage: true,
+      year: true,
+      category: { select: { name: true } },
+      coverMedia: { select: { url: true } },
+      status: true,
+    },
+  },
+} as const;
 
 /**
  * Récupère uniquement les projets publiés.
@@ -82,102 +156,104 @@ export async function getPublishedProjects() {
 }
 
 /**
- * Récupère uniquement les projets mis en avant.
- */
-export async function getFeaturedProjects() {
-  return prisma.project.findMany({
-    where: {
-      status: "PUBLISHED",
-      featured: true,
-    },
-    include: projectInclude,
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-}
-
-/**
  * Récupère un projet publié à partir de son slug.
  *
  * Utilisé pour les pages :
  * /projects/[slug]
  */
-export async function getPublishedProjectBySlug(slug: string) {
+export async function getPublishedProjectBySlugForCaseStudy(slug: string) {
   return prisma.project.findFirst({
     where: {
       slug,
       status: "PUBLISHED",
     },
-    include: projectInclude,
+    include: projectIncludeForCaseStudy,
   });
 }
 
 /**
- * Récupère un projet par son ID.
- *
- * Principalement utilisé par le dashboard admin.
+ * Récupère le projet suivant pour le Case Study.
+ * Priorité :
+ * 1. Projet manuel défini dans l'Admin (si valide et publié)
+ * 2. Sinon, sélection automatique (featured DESC, createdAt DESC)
  */
-export async function getProjectById(id: string) {
-  return prisma.project.findUnique({
-    where: {
-      id,
+export async function getNextProjectForCaseStudy(currentProjectSlug: string): Promise<{
+  slug: string;
+  title: string;
+  category?: string;
+  year?: string;
+  image?: string;
+  shortDescription?: string;
+} | null> {
+  // D'abord, récupérer le projet courant avec son manualNextProject
+  const currentProject = await prisma.project.findFirst({
+    where: { slug: currentProjectSlug, status: "PUBLISHED" },
+    select: {
+      id: true,
+      slug: true,
+      manualNextProject: {
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          shortDescription: true,
+          coverImage: true,
+          year: true,
+          category: { select: { name: true } },
+          coverMedia: { select: { url: true } },
+          status: true,
+        },
+      },
     },
-    include: projectInclude,
   });
-}
 
-/**
- * Récupère un projet par son slug,
- * indépendamment de son statut.
- *
- * Utile pour l'administration et la prévisualisation.
- */
-export async function getProjectBySlug(slug: string) {
-  return prisma.project.findUnique({
-    where: {
-      slug,
-    },
-    include: projectInclude,
-  });
-}
+  if (!currentProject) return null;
 
-/**
- * Compte le nombre total de projets.
- */
-export async function getProjectsCount() {
-  return prisma.project.count();
-}
+  // 1. Essayer le projet manuel
+  if (currentProject.manualNextProject) {
+    const manual = currentProject.manualNextProject;
+    if (
+      manual.status === "PUBLISHED" &&
+      manual.slug !== currentProjectSlug &&
+      manual.slug?.trim()
+    ) {
+      return {
+        slug: manual.slug,
+        title: manual.title,
+        category: manual.category?.name ?? undefined,
+        year: manual.year ? String(manual.year) : undefined,
+        image: manual.coverMedia?.url ?? manual.coverImage ?? undefined,
+        shortDescription: manual.shortDescription ?? undefined,
+      };
+    }
+  }
 
-/**
- * Compte le nombre de projets publiés.
- */
-export async function getPublishedProjectsCount() {
-  return prisma.project.count({
+  // 2. Fallback automatique : sélectionner un autre projet publié
+  const fallback = await prisma.project.findFirst({
     where: {
       status: "PUBLISHED",
+      slug: { not: currentProjectSlug },
+    },
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+    select: {
+      slug: true,
+      title: true,
+      shortDescription: true,
+      coverImage: true,
+      year: true,
+      category: { select: { name: true } },
+      coverMedia: { select: { url: true } },
     },
   });
-}
 
-/**
- * Compte le nombre de projets en brouillon.
- */
-export async function getDraftProjectsCount() {
-  return prisma.project.count({
-    where: {
-      status: "DRAFT",
-    },
-  });
-}
+  if (!fallback) return null;
 
-/**
- * Compte le nombre de projets archivés.
- */
-export async function getArchivedProjectsCount() {
-  return prisma.project.count({
-    where: {
-      status: "ARCHIVED",
-    },
-  });
+  return {
+    slug: fallback.slug,
+    title: fallback.title,
+    category: fallback.category?.name ?? undefined,
+    year: fallback.year ? String(fallback.year) : undefined,
+    image: fallback.coverMedia?.url ?? fallback.coverImage ?? undefined,
+    shortDescription: fallback.shortDescription ?? undefined,
+  };
 }

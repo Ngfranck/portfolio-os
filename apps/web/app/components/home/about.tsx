@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -72,17 +72,17 @@ export function About({ settings }: { settings: AboutSettings }) {
 
       if (elements.length === 0) return;
 
-      gsap.set(elements, { y: 30, opacity: 0 });
+      gsap.set(elements, { y: 18, opacity: 0 });
 
       const animations = elements.map((element) =>
         gsap.to(element, {
           y: 0,
           opacity: 1,
-          duration: 0.8,
+          duration: 0.7,
           ease: "power3.out",
           scrollTrigger: {
             trigger: element,
-            start: "top 88%",
+            start: "top 90%",
             once: true,
           },
         }),
@@ -95,15 +95,17 @@ export function About({ settings }: { settings: AboutSettings }) {
     { scope: sectionRef },
   );
 
+  const socials = [
+    { href: settings.linkedinUrl, label: "LinkedIn", short: "in" },
+    { href: settings.behanceUrl, label: "Behance", short: "Be" },
+    { href: settings.instagramUrl, label: "Instagram", short: "Ig" },
+  ].filter((item): item is { href: string; label: string; short: string } => Boolean(item.href));
+
   return (
     <div ref={sectionRef} id="about" className="about-page">
       <section className="about-page-hero" aria-labelledby="about-title">
         <div className="about-page-container about-hero-layout">
           <div className="about-hero-copy">
-            <p className="about-page-eyebrow" data-about-reveal>
-              <span aria-hidden="true" />
-              About / Franck Ngoka
-            </p>
             <h1 id="about-title" className="about-page-title" data-about-reveal>
               <span className="about-page-title-name">Franck Ngoka.</span>
               <span className="about-page-title-role">
@@ -115,60 +117,35 @@ export function About({ settings }: { settings: AboutSettings }) {
               and visual identities. My work brings user needs, business goals
               and visual craft together.
             </p>
-            <a className="about-page-scroll" href="#about-origin">
-              Scroll to explore <span aria-hidden="true">↓</span>
-            </a>
+            {socials.length > 0 && (
+              <div className="about-hero-socials" data-about-reveal aria-label="Social profiles">
+                {socials.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.label}
+                  >
+                    {item.short}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
-          <article className="about-profile-card" data-about-reveal>
+
+          <figure className="about-profile-card" data-about-reveal>
             <div className="about-profile-image">
               <Image
                 src="/images/about/photo-franck.jpg"
                 alt="Portrait of Franck Ngoka"
                 fill
-                sizes="(min-width: 1024px) 250px, 38vw"
+                sizes="(min-width: 1024px) 340px, (min-width: 640px) 42vw, 78vw"
                 priority
                 className="object-cover object-[center_30%] grayscale"
               />
             </div>
-            <div className="about-profile-caption">
-              <div>
-                <p>Franck Ngoka</p>
-                <span>Designer · Douala</span>
-              </div>
-              <div className="about-profile-links" aria-label="Social profiles">
-                {settings.linkedinUrl && (
-                  <a
-                    href={settings.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                  >
-                    in
-                  </a>
-                )}
-                {settings.behanceUrl && (
-                  <a
-                    href={settings.behanceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Behance"
-                  >
-                    Be
-                  </a>
-                )}
-                {settings.instagramUrl && (
-                  <a
-                    href={settings.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram"
-                  >
-                    Ig
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
+          </figure>
         </div>
       </section>
 
@@ -201,7 +178,7 @@ export function About({ settings }: { settings: AboutSettings }) {
                 <span className="about-globe-marker" />
               </div>
             </div>
-            <span className="about-globe-caption">4°03&apos;N · 9°42&apos;E</span>
+            <span className="about-globe-caption">4°03&apos;N — 9°42&apos;E</span>
           </div>
         </div>
       </section>
@@ -307,7 +284,7 @@ export function About({ settings }: { settings: AboutSettings }) {
         <div className="about-page-container about-page-cta-inner">
           <p>Have a project in mind?</p>
           <Link href="/#contact">
-            Let&apos;s talk <span aria-hidden="true">↗</span>
+            Let&apos;s talk <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

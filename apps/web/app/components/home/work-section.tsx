@@ -1,19 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
-
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-
-import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  ArrowLeft01Icon,
-  ArrowRight01Icon,
-  ArrowUpRight01Icon,
-} from "@hugeicons/core-free-icons";
-
 import { useLocale } from "../i18n/locale-provider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,6 +18,7 @@ export type WorkProject = {
   description: string;
   shortDescription: string;
   image: string;
+  imageAlt: string;
   images: string[];
   services: string[];
   featured?: boolean;
@@ -33,316 +26,127 @@ export type WorkProject = {
 
 export function WorkSection({ projects }: { projects: WorkProject[] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const activeProjectRef = useRef(0);
-  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const { locale } = useLocale();
   const isEnglish = locale === "en";
-  const activeProject = projects[activeProjectIndex];
 
   useGSAP(
     () => {
-      const stage = sectionRef.current?.querySelector<HTMLElement>(
-        "[data-work-stage]",
-      );
-      const cylinder = stage?.querySelector<HTMLElement>(
-        "[data-work-cylinder]",
-      );
+      const section = sectionRef.current;
+      if (!section) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      if (!stage || !cylinder) {
-        return;
-      }
+      const head = section.querySelectorAll<HTMLElement>("[data-work-reveal]");
+      const items = section.querySelectorAll<HTMLElement>("[data-work-item]");
 
-      const cards = Array.from(
-        cylinder.querySelectorAll<HTMLElement>("[data-work-card]"),
-      );
-      const cylinderAngle = 40;
-      const cylinderAngleRadians = (cylinderAngle * Math.PI) / 180;
-      const clamp = gsap.utils.clamp;
-
-      const updateCylinderRadius = () => {
-        const cardWidth = cards[0]?.offsetWidth ?? 400;
-        const radius =
-          (cardWidth + 50) / (2 * Math.sin(cylinderAngleRadians / 2));
-        cylinder.style.setProperty("--work-radius", `${radius}px`);
-        return radius;
-      };
-
-      const renderCarousel = (progress: number) => {
-        const radius = updateCylinderRadius();
-        const boundedProgress = clamp(0, projects.length, progress);
-        const intro = boundedProgress < 0.18;
-
-        stage.classList.toggle("is-intro", intro);
-
-        cards.forEach((card, index) => {
-          const cardProgress = boundedProgress - index;
-          const angle = (1 - cardProgress) * cylinderAngle;
-          const radians = (angle * Math.PI) / 180;
-          const fadeIn = clamp(0, 1, cardProgress / 0.18);
-          const fadeOut = clamp(0, 1, (2.05 - cardProgress) / 0.25);
-          const opacity =
-            projects.length === 1
-              ? 1
-              : Math.min(fadeIn, fadeOut);
-          const distanceFromCenter = Math.abs(angle) / cylinderAngle;
-          const verticalOffset = clamp(
-            -60,
-            60,
-            (index - (boundedProgress - 1)) * 20,
-          );
-
-          gsap.set(card, {
-            autoAlpha: opacity,
-            xPercent: -50,
-            yPercent: -50,
-            x: radius * Math.sin(radians),
-            y: verticalOffset,
-            z: radius * (Math.cos(radians) - 1),
-            rotationX: -5,
-            rotationY: angle,
-            rotationZ: Math.sin(radians) * 3,
-            scale: 1 - distanceFromCenter * 0.035,
-            zIndex: Math.round(100 - distanceFromCenter),
-          });
-        });
-
-        const nextIndex = clamp(
-          0,
-          projects.length - 1,
-          Math.ceil(boundedProgress) - 1,
-        );
-        if (activeProjectRef.current !== nextIndex) {
-          activeProjectRef.current = nextIndex;
-          setActiveProjectIndex(nextIndex);
-        }
-      };
-
-      updateCylinderRadius();
-      gsap.set(cylinder, {
-        rotationX: -7,
-        transformOrigin: "50% 50%",
+      // Use gsap.from() so content remains visible if animations fail
+      gsap.from(head, {
+        opacity: 0,
+        y: 24,
+        duration: 0.8,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: { trigger: section, start: "top 82%", once: true },
       });
 
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      if (reduceMotion || projects.length === 1) {
-        stage.classList.remove("is-intro");
-        cards.forEach((card, index) => {
-          card.classList.toggle("is-active", index === 0);
+      if (items.length) {
+        gsap.from(items, {
+          opacity: 0,
+          y: 20,
+          duration: 0.7,
+          stagger: 0.06,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: section.querySelector("[data-work-grid]"),
+            start: "top 85%",
+            once: true,
+          },
         });
-        return;
       }
-
-      const trigger = ScrollTrigger.create({
-        id: "portfolio-work-story",
-        trigger: stage,
-        start: "top top",
-        end: () => `+=${window.innerHeight * projects.length}`,
-        pin: true,
-        scrub: 0.9,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          renderCarousel(self.progress * projects.length);
-        },
-        onRefresh: (self) => {
-          renderCarousel(self.progress * projects.length);
-        },
-      });
-
-      renderCarousel(trigger.progress * projects.length);
-
-      const refresh = () => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => ScrollTrigger.refresh());
-        });
-      };
-      const images = Array.from(stage.querySelectorAll("img"));
-      for (const image of images) {
-        if (!image.complete) {
-          image.addEventListener("load", refresh, { once: true });
-          image.addEventListener("error", refresh, { once: true });
-        }
-      }
-      refresh();
     },
-    {
-      scope: sectionRef,
-      dependencies: [projects.length],
-      revertOnUpdate: true,
-    },
+    { scope: sectionRef },
   );
 
-  const navigateToProject = (index: number) => {
-    const boundedIndex = Math.max(0, Math.min(index, projects.length - 1));
-    const trigger = ScrollTrigger.getById("portfolio-work-story");
-
-    activeProjectRef.current = boundedIndex;
-
-    if (!trigger || projects.length < 2) {
-      setActiveProjectIndex(boundedIndex);
-      return;
-    }
-
-    window.scrollTo({
-      top:
-        trigger.start +
-        ((trigger.end - trigger.start) * (boundedIndex + 1)) /
-          projects.length,
-      behavior: "smooth",
-    });
-  };
-
   if (!projects.length) {
-    return null;
+    return (
+      <section
+        ref={sectionRef}
+        id="projects"
+        aria-label={isEnglish ? "Selected work" : "Projets sélectionnés"}
+        className="work-section portfolio-section"
+      >
+        <div className="portfolio-container">
+          <div className="work-empty">
+            <p className="work-empty-title">
+              {isEnglish ? "No projects yet" : "Aucun projet pour l'instant"}
+            </p>
+            <p className="work-empty-desc">
+              {isEnglish
+                ? "Projects will appear here once published."
+                : "Les projets apparaîtront ici une fois publiés."}
+            </p>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const projectLabel = isEnglish ? "Selected work" : "Projets sélectionnés";
-  const caseStudyLabel = isEnglish ? "View case study" : "Voir l’étude de cas";
 
   return (
     <section
       ref={sectionRef}
       id="projects"
       aria-label={projectLabel}
-      className="work-section text-[var(--portfolio-text-primary)]"
+      className="work-section portfolio-section"
     >
-      <div data-work-stage className="work-stage is-intro">
-        <div className="work-stage-top">
-          <div className="work-eyebrow">
-            <span aria-hidden="true" />
+      <div className="portfolio-container work-wrap">
+        <div className="work-head">
+          <p className="work-eyebrow" data-work-reveal>
+            <span aria-hidden="true" className="work-dot" />
             {projectLabel}
-          </div>
-          <div className="work-count" aria-live="polite">
-            <span>{String(activeProjectIndex + 1).padStart(2, "0")}</span>
-            <span aria-hidden="true">/</span>
-            <span>{String(projects.length).padStart(2, "0")}</span>
+          </p>
+          <div className="work-head-row">
+            <h2 id="work-heading" className="work-title" data-work-reveal>
+              {isEnglish ? "Selected projects" : "Projets sélectionnés"}
+            </h2>
+            <p className="work-count" data-work-reveal>
+              ({String(projects.length).padStart(2, "0")})
+            </p>
           </div>
         </div>
 
-        <h2 id="work-heading" className="work-headline">
-          {isEnglish ? (
-            <>
-              <span>Made with intent.</span>
-              <span>Built for people.</span>
-            </>
-          ) : (
-            <>
-              <span>Du sens dans l’idée.</span>
-              <span>De l’impact en design.</span>
-            </>
-          )}
-        </h2>
-
-        {activeProject && (
-          <div className="work-artwork" aria-live="polite">
-            <div className="work-cylinder" data-work-cylinder>
-              {projects.map((project, index) => (
-                <Link
-                  key={project.slug}
-                  href={`/projects/${project.slug}`}
-                  data-work-card
-                  className={`work-cylinder-card${index === activeProjectIndex ? " is-active" : ""}`}
-                  aria-label={`${isEnglish ? "View project" : "Voir le projet"}: ${project.title}`}
-                >
+        <ul className="work-grid" data-work-grid aria-label={projectLabel}>
+          {projects.map((project, index) => (
+            <li key={project.slug} data-work-item>
+              <Link
+                href={`/projects/${project.slug}`}
+                className="work-card group"
+                data-cursor="view"
+                aria-label={`${project.title} — ${isEnglish ? "case study" : "étude de cas"}`}
+              >
+                <span className="work-media">
                   {project.image ? (
-                    <img
+                    <Image
                       src={project.image}
-                      alt={`${project.title} — ${project.category}`}
+                      alt={project.imageAlt || `${project.title} project cover`}
+                      fill
+                      sizes="(min-width: 810px) 25vw, 50vw"
+                      className="work-media-img"
                     />
                   ) : (
-                    <span className="work-artwork-placeholder">
-                      {project.title}
-                    </span>
+                    <span className="work-media-empty" aria-hidden="true" />
                   )}
-                  <span className="work-artwork-open" aria-hidden="true">
-                    <HugeiconsIcon icon={ArrowUpRight01Icon} size={19} />
+                  <span className="work-caption">
+                    <span className="work-index" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="work-name">{project.title}</span>
                   </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeProject && (
-          <div className="work-stage-bottom" aria-live="polite">
-            <div className="work-project-details" key={activeProject.slug}>
-              <p>{activeProject.title}</p>
-              <span>
-                {activeProject.category} · {activeProject.year}
-              </span>
-            </div>
-
-            <div className="work-controls">
-              <div className="work-step-controls">
-                <button
-                  type="button"
-                  aria-label={isEnglish ? "Previous project" : "Projet précédent"}
-                  onClick={() => navigateToProject(activeProjectIndex - 1)}
-                  disabled={activeProjectIndex === 0}
-                >
-                  <HugeiconsIcon icon={ArrowLeft01Icon} size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={isEnglish ? "Next project" : "Projet suivant"}
-                  onClick={() => navigateToProject(activeProjectIndex + 1)}
-                  disabled={activeProjectIndex === projects.length - 1}
-                >
-                  <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
-                </button>
-              </div>
-              <Link
-                href={`/projects/${activeProject.slug}`}
-                className="work-case-study-link"
-              >
-                {caseStudyLabel}
-                <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} />
+                </span>
               </Link>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="work-mobile-content">
-        <div className="work-mobile-heading">
-          <span className="work-eyebrow">
-            <span aria-hidden="true" />
-            {projectLabel}
-          </span>
-          <h2>
-            {isEnglish ? "Work shaped with purpose." : "Des projets pensés avec intention."}
-          </h2>
-          <p>
-            {isEnglish
-              ? "A selection of identities and digital experiences, each shaped around its own people and purpose."
-              : "Une sélection d’identités et d’expériences numériques, pensées pour leurs usages et leurs publics."}
-          </p>
-        </div>
-
-        <div className="work-mobile-grid">
-          {projects.map((project, index) => (
-            <Link
-              key={project.slug}
-              href={`/projects/${project.slug}`}
-              className="work-mobile-card"
-              onFocus={() => {
-                activeProjectRef.current = index;
-                setActiveProjectIndex(index);
-              }}
-            >
-              <div className="work-mobile-card-image">
-                {project.image && (
-                  <img src={project.image} alt="" loading="lazy" />
-                )}
-              </div>
-              <span>{project.category} · {project.year}</span>
-              <h3>{project.title}</h3>
-            </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

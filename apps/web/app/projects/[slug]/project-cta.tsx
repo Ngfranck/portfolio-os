@@ -10,10 +10,11 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import type { CaseStudyCTAContent } from "./case-study.types";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function ProjectCTA() {
+export function ProjectCTA({ content }: { content: CaseStudyCTAContent }) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useGSAP(
@@ -178,11 +179,11 @@ export function ProjectCTA() {
         isolate
         overflow-hidden
         border-t
-        border-[var(--portfolio-border)]
-        bg-[var(--portfolio-background)]
+        border-[var(--portfolio-dark)]
+        bg-[var(--portfolio-dark)]
         px-5
         py-16
-        text-[var(--portfolio-text-primary)]
+        text-[var(--portfolio-dark-text)]
         transition-colors
         duration-[var(--portfolio-motion-normal)]
         sm:px-8
@@ -220,12 +221,13 @@ export function ProjectCTA() {
             text-[12px]
             font-medium
             tracking-[-0.01em]
-            text-[var(--portfolio-text-muted)]
+            text-[var(--portfolio-dark-text)]
+            opacity-75
           "
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--portfolio-accent)]" />
 
-          <span>Have something in mind?</span>
+          <span>{content.eyebrow}</span>
         </div>
 
         {/* ===================================================
@@ -238,7 +240,7 @@ export function ProjectCTA() {
             mt-8
             max-w-[950px]
             font-display
-            text-[clamp(3.1rem,7.2vw,7rem)]
+            text-[clamp(2.2rem,6vw,4.8rem)]
             font-semibold
             leading-[0.88]
             tracking-[-0.065em]
@@ -247,20 +249,21 @@ export function ProjectCTA() {
           <span
             className="
               block
-              text-[var(--portfolio-text-primary)]
+              text-[var(--portfolio-dark-text)]
             "
           >
-            Let&apos;s create
+            {content.title}
           </span>
 
           <span
             className="
               block
               font-normal
-              text-[var(--portfolio-text-secondary)]
+              text-[var(--portfolio-dark-text)]
+              opacity-70
             "
           >
-            something meaningful.
+            {content.titleAccent}
           </span>
         </h2>
 
@@ -277,13 +280,12 @@ export function ProjectCTA() {
             text-[14px]
             leading-[1.65]
             tracking-[-0.01em]
-            text-[var(--portfolio-text-secondary)]
+            text-[var(--portfolio-dark-text)]
+            opacity-75
             sm:text-[15px]
           "
         >
-          Need a brand identity, a thoughtful UI/UX design, or a digital
-          product experience? Let’s discuss your goals and create a solution
-          tailored to your audience.
+          {content.description}
         </p>
 
         {/* ===================================================
@@ -305,7 +307,7 @@ export function ProjectCTA() {
 
           <Link
             data-project-cta-action
-            href="/#contact"
+            href={content.primaryHref}
             className="
               group
               inline-flex
@@ -314,12 +316,12 @@ export function ProjectCTA() {
               justify-center
               gap-3
               rounded-full
-              bg-[var(--portfolio-text-primary)]
+              bg-[var(--portfolio-background)]
               px-7
               font-body
               text-[13px]
               font-medium
-              text-[var(--portfolio-background)]
+              text-[var(--portfolio-dark)]
               shadow-[0_10px_35px_rgba(0,0,0,0.08)]
               transition-all
               duration-[var(--portfolio-motion-fast)]
@@ -329,7 +331,7 @@ export function ProjectCTA() {
               dark:hover:shadow-[0_16px_45px_rgba(0,0,0,0.3)]
             "
           >
-            <span>Start a project</span>
+            <span>{content.primaryLabel}</span>
 
             <HugeiconsIcon
               icon={ArrowUpRight01Icon}
@@ -349,7 +351,7 @@ export function ProjectCTA() {
 
           <Link
             data-project-cta-action
-            href="/#projects"
+            href={content.secondaryHref}
             className="
               group
               inline-flex
@@ -359,22 +361,21 @@ export function ProjectCTA() {
               gap-2
               rounded-full
               border
-              border-[var(--portfolio-border)]
-              bg-[var(--portfolio-surface)]
+              border-[color:color-mix(in_srgb,var(--portfolio-dark-text)_28%,transparent)]
+              bg-transparent
               px-7
               font-body
               text-[13px]
               font-medium
-              text-[var(--portfolio-text-secondary)]
+              text-[var(--portfolio-dark-text)]
               transition-all
               duration-[var(--portfolio-motion-fast)]
               hover:-translate-y-0.5
-              hover:border-[var(--portfolio-text-secondary)]
-              hover:text-[var(--portfolio-text-primary)]
-              dark:hover:border-[var(--portfolio-text-muted)]
+              hover:border-[var(--portfolio-dark-text)]
+              hover:text-[var(--portfolio-dark-text)]
             "
           >
-            <span>Explore more projects</span>
+            <span>{content.secondaryLabel}</span>
 
             <HugeiconsIcon
               icon={ArrowRight01Icon}

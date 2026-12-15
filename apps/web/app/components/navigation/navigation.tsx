@@ -16,6 +16,7 @@ import {
 
 import { useTheme } from "../../components/theme/theme-provider";
 import { LanguageSwitcher } from "../i18n/language-switcher";
+import { useLocale } from "../i18n/locale-provider";
 
 const navigationItems = [
   {
@@ -183,9 +184,11 @@ function ThemeToggle({
 
 export function Navigation() {
   const { theme, cycleTheme } = useTheme();
+  const { locale } = useLocale();
   const pathname = usePathname();
   const activeSection = useActiveSection(pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const contactLabel = locale === "fr" ? "Me contacter" : "Contact";
 
   const darkMode = theme === "dark";
 
@@ -198,7 +201,7 @@ export function Navigation() {
    * l'utilisateur repasse sur desktop.
    */
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
 
     const handleChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -238,22 +241,64 @@ export function Navigation() {
    * Empêche le scroll de la page lorsque le menu mobile
    * est ouvert.
    */
-  useEffect(() => {
-    if (!mobileOpen) {
-      document.body.style.removeProperty("overflow");
-      return;
-    }
+useEffect(() => {
+      if (!mobileOpen) {
+        document.body.style.removeProperty("overflow");
+        return;
+      }
 
-    document.body.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
 
-    return () => {
-      document.body.style.removeProperty("overflow");
-    };
-  }, [mobileOpen]);
+      return () => {
+        document.body.style.removeProperty("overflow");
+      };
+    }, [mobileOpen]);
 
-  return (
+    /**
+     * Focus trap for mobile navigation menu.
+     * When menu is open, Tab cycles within the menu only.
+     */
+    useEffect(() => {
+      if (!mobileOpen) return;
+
+      const menu = document.getElementById("mobile-navigation-menu");
+      if (!menu) return;
+
+      const focusableElements = menu.querySelectorAll<HTMLElement>(
+        'a[href], button, [tabindex]:not([tabindex="-1"])'
+      );
+      const firstFocusable = focusableElements[0];
+      const lastFocusable = focusableElements[focusableElements.length - 1];
+
+      const handleTabKey = (event: KeyboardEvent) => {
+        if (event.key !== "Tab") return;
+
+        if (event.shiftKey) {
+          if (document.activeElement === firstFocusable) {
+            event.preventDefault();
+            lastFocusable?.focus();
+          }
+        } else {
+          if (document.activeElement === lastFocusable) {
+            event.preventDefault();
+            firstFocusable?.focus();
+          }
+        }
+      };
+
+      menu.addEventListener("keydown", handleTabKey);
+
+      // Focus first element when menu opens
+      firstFocusable?.focus();
+
+      return () => {
+        menu.removeEventListener("keydown", handleTabKey);
+      };
+    }, [mobileOpen]);
+
+    return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5">
-      <div className="mx-auto flex w-full max-w-[820px] items-start gap-2 sm:gap-3">
+      <div className="mx-auto flex w-full items-center gap-2 sm:gap-3 md:w-fit md:max-w-[calc(100vw-2rem)] md:justify-center">
       {/* =====================================================
           DESKTOP NAVIGATION
           ===================================================== */}
@@ -261,11 +306,11 @@ export function Navigation() {
       <nav
         aria-label="Navigation principale"
         className={`
-          relative mx-0 hidden h-[70px] min-w-0 w-full max-w-[760px] flex-1
+          relative mx-0 hidden h-[70px] w-auto max-w-[calc(100vw-2rem)]
           items-center overflow-hidden rounded-full border px-4
           backdrop-blur-[22px] backdrop-saturate-[150%]
           transition-all duration-[var(--portfolio-motion-normal)]
-          md:flex
+          lg:inline-flex
           ${
             darkMode
               ? `
@@ -281,42 +326,10 @@ export function Navigation() {
           }
         `}
       >
-        <div className="relative z-10 flex w-full items-center">
-          {/* LOGO */}
-
-          <Link
-            href="/#home"
-            aria-label="Go to the homepage"
-            data-cursor="magnetic"
-            className="
-              flex shrink-0 items-center
-              transition-opacity
-              duration-[var(--portfolio-motion-fast)]
-              hover:opacity-70
-              focus-visible:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-[var(--portfolio-accent)]
-              focus-visible:ring-offset-2
-              focus-visible:ring-offset-transparent
-            "
-          >
-            <img
-              src="/images/logo/logo.svg"
-              alt="Gonar.ui"
-              width={120}
-              height={40}
-              className={`
-                h-auto w-[78px]
-                transition-all
-                duration-[var(--portfolio-motion-normal)]
-                ${darkMode ? "brightness-0 invert" : ""}
-              `}
-            />
-          </Link>
-
+        <div className="relative z-10 flex w-full items-center justify-center">
           {/* NAVIGATION */}
 
-          <div className="ml-auto flex items-center">
+          <div className="flex items-center">
             <div className="flex items-center gap-7">
               {navigationItems.map((item) => {
                 const isActive =
@@ -324,11 +337,14 @@ export function Navigation() {
                     ? pathname === "/about"
                     : activeSection === item.sectionId;
 
+                const isFragmentLink = item.href.startsWith("/#");
+                const ariaCurrent = isActive && !isFragmentLink ? "location" : undefined;
+
                 return (
                   <Link
                     key={item.label}
                     href={item.href}
-                    aria-current={isActive ? "location" : undefined}
+                    aria-current={ariaCurrent}
                     data-cursor="magnetic"
                     className={`
                       group relative flex h-10 items-center
@@ -397,13 +413,11 @@ export function Navigation() {
 
             <Link
               href="/#contact"
-              aria-current={
-                activeSection === "contact" ? "location" : undefined
-              }
+              aria-current={activeSection === "contact" ? "true" : undefined}
               data-cursor="magnetic"
               className="
-                group flex h-[44px] items-center gap-2
-                rounded-full
+                group inline-flex h-[44px] w-auto min-w-max items-center justify-center gap-2
+                whitespace-nowrap rounded-full
                 bg-[var(--portfolio-dark)]
                 px-[17px]
                 font-display text-[13px] font-medium
@@ -420,7 +434,7 @@ export function Navigation() {
                 focus-visible:ring-offset-transparent
               "
             >
-              <span>Contact</span>
+              <span>{contactLabel}</span>
 
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon}
@@ -444,7 +458,7 @@ export function Navigation() {
         </div>
       </nav>
 
-      <div className="language-switcher-anchor hidden md:block">
+      <div className="language-switcher-anchor hidden md:block lg:hidden">
         <LanguageSwitcher />
       </div>
 
@@ -460,7 +474,7 @@ export function Navigation() {
           backdrop-blur-[22px] backdrop-saturate-[150%]
           transition-all
           duration-[var(--portfolio-motion-normal)]
-          md:hidden
+          lg:hidden
           ${
             darkMode
               ? `
@@ -511,44 +525,7 @@ export function Navigation() {
             />
           </Link>
 
-          <div className="ml-auto flex items-center">
-            {/* CONTACT RAPIDE */}
-
-            <Link
-              href="/#contact"
-              onClick={closeMobileMenu}
-              aria-label="Contact"
-              aria-current={
-                activeSection === "contact" ? "location" : undefined
-              }
-              data-cursor="magnetic"
-              className="
-                mr-1.5 flex h-[40px] items-center gap-1.5
-                rounded-full bg-[var(--portfolio-dark)]
-                pl-4 pr-3
-                font-display text-[12px] font-medium
-                tracking-[-0.01em]
-                text-[var(--portfolio-dark-text)]
-                transition-transform
-                duration-[var(--portfolio-motion-fast)]
-                hover:scale-[1.02]
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-[var(--portfolio-accent)]
-                focus-visible:ring-offset-2
-              "
-            >
-              <span>Contact</span>
-
-              <HugeiconsIcon
-                icon={ArrowUpRight01Icon}
-                size={13}
-                strokeWidth={1.8}
-                color="var(--portfolio-accent)"
-                aria-hidden="true"
-              />
-            </Link>
-
+          <div className="ml-auto flex items-center gap-1">
             {/* THEME */}
 
             <ThemeToggle theme={theme} onCycle={cycleTheme} compact />
@@ -638,12 +615,15 @@ export function Navigation() {
                     ? pathname === "/about"
                     : activeSection === item.sectionId;
 
+                const isFragmentLink = item.href.startsWith("/#");
+                const ariaCurrent = isActive && !isFragmentLink ? "location" : undefined;
+
                 return (
                   <Link
                     key={item.label}
                     href={item.href}
                     onClick={closeMobileMenu}
-                    aria-current={isActive ? "location" : undefined}
+                    aria-current={ariaCurrent}
                     data-cursor="magnetic"
                     className={`
                       group flex h-[52px] items-center
@@ -738,6 +718,7 @@ export function Navigation() {
               <Link
                 href="/#contact"
                 onClick={closeMobileMenu}
+                aria-current={activeSection === "contact" ? "true" : undefined}
                 data-cursor="magnetic"
                 className="
                   group flex h-[48px] w-full
@@ -755,7 +736,7 @@ export function Navigation() {
                   focus-visible:ring-offset-2
                 "
               >
-                <span>Contact</span>
+                <span>{contactLabel}</span>
 
                 <HugeiconsIcon
                   icon={ArrowUpRight01Icon}
@@ -778,6 +759,35 @@ export function Navigation() {
       <div className="language-switcher-anchor md:hidden">
         <LanguageSwitcher />
       </div>
+      </div>
+
+      {/* DESKTOP LOGO (detached, left) */}
+      <div className="pointer-events-none absolute inset-x-0 top-4 hidden sm:top-5 lg:block">
+        <div className="relative mx-auto w-full">
+          <Link
+            href="/#home"
+            aria-label="Go to the homepage"
+            data-cursor="magnetic"
+            className="pointer-events-auto absolute left-4 top-0 flex h-[70px] items-center transition-opacity duration-[var(--portfolio-motion-fast)] hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portfolio-accent)] focus-visible:ring-offset-2 sm:left-6 lg:left-8"
+          >
+            <img
+              src="/images/logo/logo.svg"
+              alt="Gonar.ui"
+              width={120}
+              height={40}
+              className={`h-auto w-[78px] transition-all duration-[var(--portfolio-motion-normal)] ${darkMode ? "brightness-0 invert" : ""}`}
+            />
+          </Link>
+        </div>
+      </div>
+
+      {/* DESKTOP LANGUAGE SWITCHER (detached, far right) */}
+      <div className="pointer-events-none absolute inset-x-0 top-4 hidden sm:top-5 lg:block">
+        <div className="relative mx-auto w-full">
+          <div className="pointer-events-auto absolute right-4 top-0 flex h-[70px] items-center sm:right-6 lg:right-8">
+            <LanguageSwitcher />
+          </div>
+        </div>
       </div>
     </header>
   );

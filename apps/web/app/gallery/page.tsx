@@ -25,7 +25,7 @@ export default async function GalleryPage() {
   const items = await getPublishedGalleryItems();
 
   return (
-    <main className="min-h-screen">
+    <main id="main-content" className="min-h-screen">
       <header className="mx-auto w-full max-w-[1440px] px-5 pb-8 pt-28 sm:px-8 sm:pb-10 sm:pt-32 lg:px-12 lg:pt-36">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-16">
           <div>

@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -141,6 +142,7 @@ export default async function ArticlePage({
 
   return (
     <ArticlePageAnimations>
+      <main id="main-content">
       {/* =====================================================
           JSON-LD
       ===================================================== */}
@@ -348,24 +350,26 @@ export default async function ArticlePage({
               lg:px-10
             "
           >
-            <div
-              data-article-cover
-              className="
-                relative
-                aspect-[16/9]
-                overflow-hidden
-                rounded-[var(--portfolio-radius-lg)]
-                border
-                border-[var(--portfolio-border)]
-              "
-            >
-              <img
-                src={article.coverImage}
-                alt={article.title}
-                data-article-cover-image
-                className="absolute inset-0 h-full w-full object-cover will-change-transform"
-              />
-            </div>
+              <div
+                data-article-cover
+                className="
+                  relative
+                  aspect-[16/9]
+                  overflow-hidden
+                  rounded-[var(--portfolio-radius-lg)]
+                  border
+                  border-[var(--portfolio-border)]
+                "
+              >
+                <Image
+                  src={article.coverImage}
+                  alt={article.title}
+                  data-article-cover-image
+                  fill
+                  priority
+                  className="object-cover will-change-transform"
+                />
+              </div>
           </div>
         </section>
       )}
@@ -527,6 +531,7 @@ export default async function ArticlePage({
           </Link>
         </div>
       </section>
+      </main>
     </ArticlePageAnimations>
   );
 }

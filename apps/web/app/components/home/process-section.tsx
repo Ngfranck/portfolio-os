@@ -148,6 +148,7 @@ export function ProcessSection() {
   const storyRef = useRef<HTMLDivElement>(null);
   const activeStepRef = useRef(0);
   const [activeStep, setActiveStep] = useState(0);
+  const [expandedStep, setExpandedStep] = useState<number | null>(null);
 
   useGSAP(
     () => {
@@ -159,6 +160,7 @@ export function ProcessSection() {
 
       if (reduceMotion) return;
 
+      let revertStoryMedia: (() => void) | undefined;
       const ctx = gsap.context(() => {
         const headerBadge = sectionRef.current?.querySelector(
           "[data-process-badge]",
@@ -461,32 +463,33 @@ export function ProcessSection() {
         });
 
         const story = storyRef.current;
-        if (
-          story &&
-          processSteps.length > 1 &&
-          window.matchMedia(
-            "(min-width: 1024px) and (min-height: 820px)",
-          ).matches
-        ) {
-          ScrollTrigger.create({
-            id: "portfolio-process-story",
-            trigger: story,
-            start: "top top+=100",
-            end: () => `+=${window.innerHeight * (processSteps.length - 1)}`,
-            pin: true,
-            scrub: 0.65,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (trigger) => {
-              const nextStep = Math.round(
-                trigger.progress * (processSteps.length - 1),
-              );
-              if (activeStepRef.current !== nextStep) {
-                activeStepRef.current = nextStep;
-                setActiveStep(nextStep);
-              }
+        if (story && processSteps.length > 1) {
+          const storyMedia = gsap.matchMedia();
+          storyMedia.add(
+            "(max-width: 1023px) and (min-height: 640px), (min-width: 1024px) and (min-height: 820px)",
+            () => {
+              ScrollTrigger.create({
+                id: "portfolio-process-story",
+                trigger: story,
+                start: "top top+=100",
+                end: () => `+=${window.innerHeight * (processSteps.length - 1)}`,
+                pin: true,
+                scrub: 0.65,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onUpdate: (trigger) => {
+                  const nextStep = Math.round(
+                    trigger.progress * (processSteps.length - 1),
+                  );
+                  if (activeStepRef.current !== nextStep) {
+                    activeStepRef.current = nextStep;
+                    setActiveStep(nextStep);
+                  }
+                },
+              });
             },
-          });
+          );
+          revertStoryMedia = () => storyMedia.revert();
         }
 
         /*
@@ -599,7 +602,10 @@ export function ProcessSection() {
         });
       }, sectionRef);
 
-      return () => ctx.revert();
+      return () => {
+        ctx.revert();
+        revertStoryMedia?.();
+      };
     },
     { scope: sectionRef },
   );
@@ -748,20 +754,20 @@ export function ProcessSection() {
 
       <div className="process-story-panel">
         <div className="process-story-dial">
-          <div className="process-story-dial-ring" aria-hidden="true" />
-          <div className="process-story-dial-center" aria-hidden="true">
-            <span>{selectedStep.number}</span>
-            <small>of {String(processSteps.length).padStart(2, "0")}</small>
-          </div>
           <nav className="process-story-index" aria-label="Process steps">
+            <div className="process-story-dial-ring" aria-hidden="true" />
             {processSteps.map((step, index) => {
-              const angle = -90 + (360 / processSteps.length) * index;
-              const distance = Math.min(
-                Math.abs(index - activeStep),
-                processSteps.length - Math.abs(index - activeStep),
-              );
-              const radians = (angle * Math.PI) / 180;
-              const position = 50 + Math.cos(radians) * 42;
+              const total = processSteps.length;
+              const distance = Math.abs(index - activeStep);
+              const r = 42;
+
+              // Watch dial: full circle (both mobile and desktop)
+              const angle = -90 + (360 / total) * index;
+              const rad = (angle * Math.PI) / 180;
+              const mobileX = 50 + Math.cos(rad) * r;
+              const mobileY = 50 + Math.sin(rad) * r;
+              const desktopX = mobileX;
+              const desktopY = mobileY;
 
               return (
                 <button
@@ -773,9 +779,11 @@ export function ProcessSection() {
                   className="process-story-index-button"
                   data-distance={distance}
                   style={{
-                    left: `${position}%`,
-                    top: `${50 + Math.sin(radians) * 42}%`,
-                  }}
+                    "--dial-x": `${mobileX}%`,
+                    "--dial-y": `${mobileY}%`,
+                    "--dial-xd": `${desktopX}%`,
+                    "--dial-yd": `${desktopY}%`,
+                  } as React.CSSProperties}
                 >
                   {step.number}
                 </button>
@@ -803,17 +811,34 @@ export function ProcessSection() {
             <p className="process-story-description">
               {selectedStep.description}
             </p>
-            <p className="process-story-details">{selectedStep.details}</p>
-            {selectedStep.reassurance && (
-              <p className="process-story-reassurance">
-                {selectedStep.reassurance}
-              </p>
-            )}
-            <ul className="process-story-tags">
-              {selectedStep.focus.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+            <button
+              type="button"
+              className="process-story-details-toggle"
+              aria-expanded={expandedStep === activeStep}
+              aria-controls="process-step-details"
+              onClick={() =>
+                setExpandedStep(expandedStep === activeStep ? null : activeStep)
+              }
+            >
+              {expandedStep === activeStep ? "Show less" : "More about this step"}
+            </button>
+            <div
+              id="process-step-details"
+              className="process-story-extra"
+              data-expanded={expandedStep === activeStep}
+            >
+              <p className="process-story-details">{selectedStep.details}</p>
+              {selectedStep.reassurance && (
+                <p className="process-story-reassurance">
+                  {selectedStep.reassurance}
+                </p>
+              )}
+              <ul className="process-story-tags">
+                {selectedStep.focus.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
           </div>
           <div className="process-story-progress" aria-hidden="true">
             <span
@@ -857,7 +882,6 @@ export function ProcessSection() {
             <article
               key={step.number}
               data-process-card
-              data-cursor="view"
               className="
                 portfolio-paper-card
                 group
@@ -871,8 +895,8 @@ export function ProcessSection() {
                 p-6
                 duration-[var(--portfolio-motion-normal)]
                 hover:-translate-y-1
-                hover:border-[#d8d8d4]
-                hover:shadow-[0_16px_45px_rgba(17,17,17,0.07)]
+                hover:border-[var(--portfolio-border-strong)]
+                hover:shadow-[var(--portfolio-shadow-md)]
                 sm:min-w-[65%]
                 md:min-w-[48%]
                 lg:min-w-[calc(25%-15px)]

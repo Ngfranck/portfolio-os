@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 
 import localFont from "next/font/local";
 
@@ -143,16 +144,44 @@ export const metadata: Metadata = {
   category: "design",
 };
 
+const themeInitScript = `(() => {
+  try {
+    const saved = localStorage.getItem("portfolio-theme");
+    const theme = saved === "light" || saved === "dark" ? saved : "dark";
+    const root = document.documentElement;
+    root.classList.toggle("dark", theme === "dark");
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+  } catch {
+    const root = document.documentElement;
+    root.classList.add("dark");
+    root.dataset.theme = "dark";
+    root.style.colorScheme = "dark";
+  }
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="dark"
+      data-theme="dark"
+      suppressHydrationWarning
+    >
       <body
         className={`${sfProDisplay.variable}`}
       >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 focus:px-4 focus:py-2 focus:bg-[var(--portfolio-background)] focus:text-[var(--portfolio-text-primary)] focus:border focus:border-[var(--portfolio-border)] focus:rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--portfolio-accent)]"
+      >
+        Skip to main content
+      </a>
+      <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <JsonLd
           data={{
             "@context": "https://schema.org",

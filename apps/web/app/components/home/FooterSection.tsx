@@ -20,6 +20,7 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger);
 
 type FooterSettings = {
+  contactEmail?: string | null;
   linkedinUrl: string | null;
   behanceUrl: string | null;
   githubUrl: string | null;
@@ -618,7 +619,7 @@ export function Footer({
             gap-12
             py-14
             sm:grid-cols-2
-            lg:grid-cols-[1.4fr_0.7fr_0.7fr]
+            lg:grid-cols-[1.4fr_0.8fr_0.8fr_0.7fr]
             lg:gap-16
             lg:py-16
           "
@@ -712,10 +713,10 @@ export function Footer({
                 text-[var(--portfolio-text-muted)]
               "
             >
-              Navigation
+              Explore
             </p>
 
-            <nav className="mt-5 flex flex-col gap-3">
+            <nav className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-1">
               {[
                 ["Work", "/#projects"],
                 ["Services", "/#services"],
@@ -748,6 +749,25 @@ export function Footer({
             </nav>
           </div>
 
+          {/* SERVICES */}
+
+          <div data-footer-services>
+            <p className="font-display text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--portfolio-text-muted)]">
+              Services
+            </p>
+            <nav aria-label="Services" className="mt-5 grid gap-y-3">
+              {["Brand Design", "Logo Design", "UX/UI Design", "Social Media Management", "Design Print"].map((label) => (
+                <Link
+                  key={label}
+                  href="/#services"
+                  className="w-fit font-display text-[13px] font-medium text-[var(--portfolio-text-secondary)] transition-colors duration-[var(--portfolio-motion-fast)] hover:text-[var(--portfolio-text-primary)]"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
           {/* SOCIALS */}
 
           <div data-footer-socials>
@@ -764,10 +784,20 @@ export function Footer({
               Connect
             </p>
 
-            {(settings.linkedinUrl ||
+            {(settings.contactEmail ||
+              settings.linkedinUrl ||
               settings.behanceUrl ||
               settings.githubUrl) && (
               <nav className="mt-5 flex flex-col gap-3">
+                {settings.contactEmail && (
+                  <a
+                    data-footer-social-item
+                    href={`mailto:${settings.contactEmail}`}
+                    className="w-fit font-display text-[13px] font-medium text-[var(--portfolio-text-secondary)] transition-colors duration-[var(--portfolio-motion-fast)] hover:text-[var(--portfolio-text-primary)]"
+                  >
+                    Email
+                  </a>
+                )}
                 {settings.linkedinUrl && (
                   <a
                     data-footer-social-item

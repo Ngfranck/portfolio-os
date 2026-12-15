@@ -1,7 +1,6 @@
+﻿"use client";
 
-"use client";
-
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -15,58 +14,62 @@ type HeroProps = {
   ownerName: string | null;
   siteDescription: string | null;
   isAvailableForProjects: boolean;
+  location?: string | null;
 };
+
+function useLocalTime() {
+  const [time, setTime] = useState<string>("");
+
+  useEffect(() => {
+    const format = () => {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      setTime(`${hours}:${minutes}`);
+    };
+
+    format();
+    const interval = window.setInterval(format, 1000 * 20);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  return time;
+}
 
 export function Hero({
   siteName,
   ownerName,
   siteDescription,
   isAvailableForProjects,
+  location,
 }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null);
-  const wolfRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const nameRef = useRef<HTMLHeadingElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const descriptionRef = useRef<HTMLParagraphElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+
+  const localTime = useLocalTime();
 
   useGSAP(
     () => {
       const hero = heroRef.current;
-      const wolf = wolfRef.current;
       const glow = glowRef.current;
       const content = contentRef.current;
+      const eyebrow = eyebrowRef.current;
       const name = nameRef.current;
-      const badge = badgeRef.current;
-      const description = descriptionRef.current;
       const actions = actionsRef.current;
 
-      if (
-        !hero ||
-        !wolf ||
-        !glow ||
-        !content ||
-        !name ||
-        !badge ||
-        !description ||
-        !actions
-      ) {
+      if (!hero || !glow || !content || !eyebrow || !name || !actions) {
         return;
       }
-
-      const stars = gsap.utils.toArray<HTMLElement>(
-        ".hero-shooting-star",
-        hero
-      );
 
       const mm = gsap.matchMedia();
 
       mm.add(
         {
           desktop: "(min-width: 1024px)",
-          mobile: "(max-width: 1023px)",
           reducedMotion: "(prefers-reduced-motion: reduce)",
         },
         (context) => {
@@ -75,273 +78,66 @@ export function Hero({
             reducedMotion: boolean;
           };
 
-          // ACCESSIBILITÉ : afficher le contenu sans animation.
-
           if (reducedMotion) {
-            gsap.set(wolf, {
-              opacity: 1,
-              scale: 1,
-              x: 0,
-              y: 0,
-              clipPath: "none",
-            });
-
-            gsap.set([name, badge, description, actions], {
-              clearProps: "all",
-            });
-
-            gsap.set(glow, {
-              opacity: 0.2,
-              scale: 1,
-              xPercent: -50,
-              yPercent: -50,
-            });
-
-            gsap.set(stars, {
-              opacity: 0,
-            });
-
+            gsap.set([eyebrow, name, actions], { clearProps: "all" });
+            gsap.set(glow, { opacity: 0.2, scale: 1, xPercent: -50, yPercent: -50 });
             return;
           }
 
-          // ÉTAT INITIAL
+          gsap.set(glow, { opacity: 0, scale: 0.7, xPercent: -50, yPercent: -50 });
+          gsap.set(eyebrow, { opacity: 0, y: 16, filter: "blur(6px)" });
+          gsap.set(name, { opacity: 0, y: 24, filter: "blur(10px)" });
+          gsap.set(actions, { opacity: 0, y: 18, filter: "blur(6px)" });
 
-          gsap.set(wolf, {
-            opacity: 0,
-            scale: 0.88,
-            x: 0,
-            y: 0,
-            clipPath: "circle(0% at 50% 45%)",
-            transformOrigin: "center center",
-          });
-
-          gsap.set(glow, {
-            opacity: 0,
-            scale: 0.65,
-            xPercent: -50,
-            yPercent: -50,
-          });
-
-          gsap.set(name, {
-            opacity: 0,
-            y: 36,
-            clipPath: "inset(0% 0% 100% 0%)",
-          });
-
-          gsap.set([badge, description, actions], {
-            opacity: 0,
-            y: 24,
-          });
-
-          gsap.set(stars, {
-            opacity: 0,
-            transformOrigin: "left center",
-          });
-
-          // APPARITION CINÉMATIQUE DU LOUP
-
-          const entrance = gsap.timeline({
-            defaults: {
-              ease: "power3.out",
-            },
-          });
+          const entrance = gsap.timeline({ defaults: { ease: "power3.out" } });
 
           entrance
-            .to(
-              wolf,
-              {
-                opacity: 1,
-                scale: 1,
-                clipPath: "circle(85% at 50% 45%)",
-                duration: 2.1,
-                ease: "power2.inOut",
-              },
-              0
-            )
-            .to(
-              glow,
-              {
-                opacity: 0.42,
-                scale: 1,
-                duration: 2,
-                ease: "power2.out",
-              },
-              0.35
-            )
+            .to(glow, { opacity: 0.35, scale: 1, duration: 1.6, ease: "power2.out" }, 0)
+            .to(eyebrow, { opacity: 1, y: 0, filter: "blur(0px)", clearProps: "filter", duration: 0.8 }, 0.2)
             .to(
               name,
               {
                 opacity: 1,
                 y: 0,
-                clipPath: "inset(-10% 0% -30% 0%)",
-                clearProps: "clipPath",
-                duration: 1.15,
-              },
-              0.55
-            )
-            .to(
-              badge,
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.8,
-              },
-              0.95
-            )
-            .to(
-              description,
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.9,
-              },
-              1.1
-            )
-            .to(
-              actions,
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.8,
-              },
-              1.3
-            );
-
-          // RESPIRATION DISCRÈTE
-
-          const breathing = gsap.to(wolf, {
-            scale: 1.018,
-            duration: 6,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay: 2.2,
-          });
-
-          // ÉTOILES FILANTES ROUGES
-
-          const starAnimations: gsap.core.Timeline[] = [];
-
-          stars.forEach((star, index) => {
-            const starAnimation = gsap.timeline({
-              repeat: -1,
-              repeatDelay: 3.5 + index * 1.1,
-              delay: 1.8 + index * 1.4,
-            });
-
-            starAnimation
-              .set(star, {
-                x: -35,
-                y: -18,
-                opacity: 0,
-                scaleX: 0.45,
-              })
-              .to(star, {
-                opacity: 0.9,
-                scaleX: 1,
-                duration: 0.2,
-                ease: "power1.out",
-              })
-              .to(star, {
-                x: 125,
-                y: 72,
-                opacity: 0,
-                scaleX: 0.55,
-                duration: 1.15,
+                filter: "blur(0px)",
+                clearProps: "filter",
+                duration: 1.1,
                 ease: "power2.out",
-              });
-
-            starAnimations.push(starAnimation);
-          });
-
-          // PARALLAXE DESKTOP
+              },
+              0.35
+            )
+            .to(actions, { opacity: 1, y: 0, filter: "blur(0px)", clearProps: "filter", duration: 0.8 }, 0.8);
 
           let handleMouseMove: ((event: MouseEvent) => void) | undefined;
           let handleMouseLeave: (() => void) | undefined;
 
           if (desktop) {
-            gsap.to(wolf, {
-              yPercent: 3,
-              ease: "none",
-              scrollTrigger: {
-                trigger: hero,
-                start: "top top",
-                end: "bottom top",
-                scrub: 2,
-              },
-            });
-
             gsap.to(content, {
               yPercent: -2,
               ease: "none",
-              scrollTrigger: {
-                trigger: hero,
-                start: "top top",
-                end: "bottom top",
-                scrub: 2.5,
-              },
+              scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 2.5 },
             });
 
             handleMouseMove = (event: MouseEvent) => {
               const rect = hero.getBoundingClientRect();
               const x = event.clientX - rect.left;
               const y = event.clientY - rect.top;
-
-              gsap.to(glow, {
-                x,
-                y,
-                opacity: 0.48,
-                duration: 0.7,
-                ease: "power2.out",
-                overwrite: "auto",
-              });
-
-              gsap.to(wolf, {
-                x: (x / rect.width - 0.5) * -6,
-                duration: 1,
-                ease: "power2.out",
-                overwrite: "auto",
-              });
+              gsap.to(glow, { x, y, opacity: 0.42, duration: 0.7, ease: "power2.out", overwrite: "auto" });
             };
 
             handleMouseLeave = () => {
-              gsap.to(glow, {
-                opacity: 0,
-                duration: 0.6,
-                ease: "power2.out",
-                overwrite: "auto",
-              });
-
-              gsap.to(wolf, {
-                x: 0,
-                duration: 0.9,
-                ease: "power2.out",
-                overwrite: "auto",
-              });
+              gsap.to(glow, { opacity: 0, duration: 0.6, ease: "power2.out", overwrite: "auto" });
             };
 
-            hero.addEventListener("mousemove", handleMouseMove, {
-              passive: true,
-            });
-
+            hero.addEventListener("mousemove", handleMouseMove, { passive: true });
             hero.addEventListener("mouseleave", handleMouseLeave);
           }
 
           return () => {
             entrance.kill();
-            breathing.kill();
-
-            starAnimations.forEach((animation) => animation.kill());
-
-            if (handleMouseMove) {
-              hero.removeEventListener("mousemove", handleMouseMove);
-            }
-
-            if (handleMouseLeave) {
-              hero.removeEventListener("mouseleave", handleMouseLeave);
-            }
-
-            gsap.killTweensOf([wolf, glow, content]);
+            if (handleMouseMove) hero.removeEventListener("mousemove", handleMouseMove);
+            if (handleMouseLeave) hero.removeEventListener("mouseleave", handleMouseLeave);
+            gsap.killTweensOf([glow, content]);
           };
         }
       );
@@ -351,376 +147,120 @@ export function Hero({
     { scope: heroRef }
   );
 
-  const displayName = ownerName?.trim() || siteName;
-  const displayDescription =
-    siteDescription?.trim() ||
-    "I design distinctive brand identities, intuitive interfaces and thoughtful digital experiences that turn complex ideas into clear, memorable products.";
+  void siteName;
+  void ownerName;
+  void siteDescription;
+
+  const displayLocation = location?.trim() || "Remote / International";
 
   return (
     <section
       ref={heroRef}
       id="home"
       aria-labelledby="hero-title"
-      className="
-        relative isolate
-        flex min-h-[100svh] flex-col
-        overflow-hidden
-        bg-[var(--portfolio-background)]
-        text-[var(--portfolio-text-primary)]
-        transition-colors
-        duration-[var(--portfolio-motion-normal)]
-      "
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[var(--portfolio-background)] text-[var(--portfolio-text-primary)] transition-colors duration-[var(--portfolio-motion-normal)]"
     >
-      {/* BACKGROUND */}
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
-        {/* HALO LUMINEUX */}
-
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div
           ref={glowRef}
-          className="
-            absolute
-            left-1/2
-            top-[34%]
-            h-[min(75vw,440px)]
-            w-[min(75vw,440px)]
-            -translate-x-1/2
-            -translate-y-1/2
-            rounded-full
-            opacity-0
-            blur-[75px]
-            will-change-transform
-          "
+          className="absolute left-1/2 top-[34%] h-[min(75vw,440px)] w-[min(75vw,440px)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-[75px] will-change-transform"
           style={{
             background:
               "radial-gradient(circle, color-mix(in srgb, var(--portfolio-text-primary) 12%, transparent) 0%, transparent 70%)",
           }}
         />
-
-        {/* GRILLE TECHNIQUE */}
-
-        <div
-          className="
-            absolute inset-0
-            text-[var(--portfolio-text-primary)]
-          "
-          style={{
-            backgroundImage: `
-              linear-gradient(currentColor 1px, transparent 1px),
-              linear-gradient(90deg, currentColor 1px, transparent 1px)
-            `,
-            backgroundSize: "64px 64px",
-            opacity: 0.045,
-            maskImage:
-              "linear-gradient(to bottom, transparent 0%, black 18%, black 75%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, transparent 0%, black 18%, black 75%, transparent 100%)",
-          }}
-        />
-
-        {/* ÉTOILES FILANTES ROUGES */}
-
-        <div
-          className="hero-shooting-star absolute left-[8%] top-[26%] h-px w-20"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, var(--portfolio-accent))",
-            boxShadow: "0 0 8px var(--portfolio-accent)",
-            transform: "rotate(30deg)",
-          }}
-        />
-
-        <div
-          className="hero-shooting-star absolute left-[66%] top-[19%] h-px w-24"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, var(--portfolio-accent))",
-            boxShadow: "0 0 8px var(--portfolio-accent)",
-            transform: "rotate(30deg)",
-          }}
-        />
-
-        <div
-          className="hero-shooting-star absolute left-[72%] top-[47%] h-px w-16"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, var(--portfolio-accent))",
-            boxShadow: "0 0 8px var(--portfolio-accent)",
-            transform: "rotate(30deg)",
-          }}
-        />
-
-        <div
-          className="hero-shooting-star absolute left-[18%] top-[54%] h-px w-24"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, var(--portfolio-accent))",
-            boxShadow: "0 0 8px var(--portfolio-accent)",
-            transform: "rotate(30deg)",
-          }}
-        />
-
-        <div
-          className="hero-shooting-star absolute left-[48%] top-[13%] h-px w-16"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, var(--portfolio-accent))",
-            boxShadow: "0 0 8px var(--portfolio-accent)",
-            transform: "rotate(30deg)",
-          }}
-        />
-
-        {/* LUEURS ROUGES SUBTILES */}
-
-        <div
-          className="
-            absolute
-            left-[4%]
-            top-[28%]
-            h-[320px]
-            w-[320px]
-            rounded-full
-            bg-[radial-gradient(circle,var(--portfolio-accent)_0%,transparent_70%)]
-            opacity-[0.045]
-            blur-[100px]
-          "
-        />
-
-        <div
-          className="
-            absolute
-            left-1/2
-            top-[25%]
-            h-[480px]
-            w-[480px]
-            -translate-x-1/2
-            rounded-full
-            bg-[radial-gradient(circle,var(--portfolio-accent-soft)_0%,transparent_70%)]
-            opacity-[0.10]
-            blur-[35px]
-          "
-        />
+        <div className="absolute left-[6%] top-[30%] h-[260px] w-[260px] rounded-full bg-[radial-gradient(circle,var(--portfolio-accent-soft)_0%,transparent_72%)] opacity-[0.12] blur-[70px] sm:h-[340px] sm:w-[340px]" />
       </div>
-
-      {/* ILLUSTRATION DU LOUP */}
-
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none relative z-0 hidden
-          shrink-0
-          items-center justify-center
-          md:flex md:pt-[15svh]
-          lg:absolute lg:inset-0 lg:h-auto lg:pt-0
-          lg:pr-[8%]
-        "
-      >
-        <div
-          ref={wolfRef}
-          className="
-            aspect-[473.25/573.72]
-            w-[min(46vw,380px,40svh)]
-            md:h-[34svh] md:w-auto
-            lg:h-auto lg:w-[min(42vw,360px,38svh)]
-            bg-[var(--portfolio-text-primary)]
-            opacity-0
-            will-change-[transform,opacity,clip-path]
-          "
-          style={{
-            WebkitMaskImage: "url('/images/hero/wolf.svg')",
-            maskImage: "url('/images/hero/wolf.svg')",
-            WebkitMaskRepeat: "no-repeat",
-            maskRepeat: "no-repeat",
-            WebkitMaskPosition: "center",
-            maskPosition: "center",
-            WebkitMaskSize: "contain",
-            maskSize: "contain",
-          }}
-        />
-      </div>
-
-      {/* CONTENU */}
 
       <div
         ref={contentRef}
-        className="
-          relative z-10
-          mx-auto flex flex-1
-          w-full max-w-[1800px]
-          flex-col justify-end
-          px-5 pb-12 pt-6
-          sm:px-8 sm:pb-16 sm:pt-8
-          md:pt-10
-          lg:min-h-[100svh] lg:px-12 lg:pb-20 lg:pt-28
-          xl:px-16
-        "
+        className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-[1800px] flex-col justify-end px-5 pb-10 pt-24 sm:px-8 sm:pb-14 sm:pt-28 lg:px-12 lg:pb-20 lg:pt-32 xl:px-16"
       >
-        {/* INFORMATIONS ET NOM */}
-
-        <div
-          className="
-            grid w-full grid-cols-1
-            items-center gap-7 text-center
-            lg:grid-cols-[minmax(0,1fr)_minmax(280px,380px)]
-            lg:items-end lg:gap-16 lg:text-left
-            xl:grid-cols-[minmax(0,1fr)_420px]
-            xl:gap-24
-          "
-        >
-          {/* NOM */}
-
-          <div className="min-w-0">
-            <p className="mb-3 font-body text-xs tracking-[0.2em] text-[var(--portfolio-text-muted)] uppercase sm:text-sm">
-              Hello, i am
-            </p>
-
-            <h1
-              ref={nameRef}
-              id="hero-title"
-              className="
-                max-w-full
-                break-words
-                font-display
-                text-[clamp(2.75rem,11vw,4.75rem)]
-                font-semibold
-                leading-[0.9]
-                tracking-[-0.06em]
-                text-[var(--portfolio-text-primary)]
-                will-change-[transform,opacity,clip-path]
-                lg:text-[clamp(3.75rem,6.2vw,7.5rem)]
-                lg:whitespace-nowrap
-              "
-            >
-              {displayName}
-            </h1>
-          </div>
-
-          {/* PRÉSENTATION ET ACTIONS */}
-
-          <div className="flex w-full flex-col items-center lg:items-start lg:justify-self-end">
-            {/* DISPONIBILITÉ */}
-
-            <div
-              ref={badgeRef}
-              className="
-                mb-5 inline-flex max-w-full justify-center
-                flex-wrap items-center gap-2
-                rounded-full border
-                border-[var(--portfolio-border)]
-                bg-[var(--portfolio-background)]
-                px-3 py-2
-                font-body text-xs
-                text-[var(--portfolio-text-secondary)]
-                sm:text-[13px]
-                will-change-[transform,opacity]
-              "
-            >
-              <span
-                aria-hidden="true"
-                className="
-                  h-2 w-2 shrink-0 rounded-full
-                  bg-[var(--portfolio-accent)]
-                  shadow-[0_0_0_3px_rgba(227,6,19,0.12)]
-                "
-              />
-
-              <span>
-                {isAvailableForProjects
-                  ? "Available for selected projects"
-                  : "Currently unavailable for new projects"}
-              </span>
-            </div>
-
-            {/* DESCRIPTION */}
-
-            <p
-              ref={descriptionRef}
-              className="
-                mx-auto
-                max-w-[440px]
-                font-body
-                text-base
-                leading-[1.6]
-                tracking-[-0.01em]
-                text-[var(--portfolio-text-secondary)]
-                sm:text-lg
-                lg:mx-0
-                will-change-[transform,opacity]
-              "
-            >
-              {displayDescription}
-            </p>
-
-            {/* BOUTONS */}
-
-            <div
-              ref={actionsRef}
-              className="
-                mt-6 flex w-full flex-col items-center gap-3
-                sm:w-auto sm:flex-row
-                will-change-[transform,opacity]
-              "
-            >
-              <a
-                href="#projects"
-                data-cursor="magnetic"
-                className="
-                  group inline-flex h-12
-                  items-center justify-center gap-2
-                  rounded-full
-                  bg-[var(--portfolio-text-primary)]
-                  px-6
-                  font-body text-sm font-medium
-                  text-[var(--portfolio-background)]
-                  transition-transform
-                  duration-[var(--portfolio-motion-fast)]
-                  hover:-translate-y-0.5
-                  hover:scale-[1.02]
-                "
-              >
-                View my work
-
-                <HugeiconsIcon
-                  icon={ArrowUpRight01Icon}
-                  size={16}
-                  strokeWidth={1.8}
-                  color="var(--portfolio-accent)"
-                  aria-hidden="true"
-                  className="
-                    transition-transform
-                    duration-[var(--portfolio-motion-fast)]
-                    group-hover:translate-x-0.5
-                    group-hover:-translate-y-0.5
-                  "
+        <div className="w-full max-w-[980px]">
+          <p
+            ref={eyebrowRef}
+            className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-body text-[11px] tracking-[0.14em] text-[var(--portfolio-text-muted)] uppercase sm:mb-6 sm:text-xs"
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
+                <span
+                  className="absolute inline-flex h-full w-full rounded-full bg-[var(--portfolio-accent-green)] opacity-60 motion-safe:animate-ping"
+                  style={{ display: isAvailableForProjects ? undefined : "none" }}
                 />
-              </a>
+                <span
+                  className="relative inline-flex h-2 w-2 rounded-full"
+                  style={{
+                    background: isAvailableForProjects
+                      ? "var(--portfolio-accent-green)"
+                      : "var(--portfolio-text-muted)",
+                  }}
+                />
+              </span>
+              <span>
+                {isAvailableForProjects ? "Available for new projects" : "Currently unavailable"}
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-[var(--portfolio-border-strong)]">/</span>
+            <span>{displayLocation}</span>
+            {localTime ? (
+              <>
+                <span aria-hidden="true" className="text-[var(--portfolio-border-strong)]">/</span>
+                <span className="tabular-nums" aria-label={`Local time ${localTime}`}>
+                  {localTime}
+                </span>
+              </>
+            ) : null}
+          </p>
 
-              <a
-                href="#contact"
-                data-cursor="magnetic"
-                className="
-                  inline-flex h-12
-                  items-center justify-center
-                  rounded-full border
-                  border-[var(--portfolio-border)]
-                  bg-[var(--portfolio-background)]
-                  px-6
-                  font-body text-sm font-medium
-                  text-[var(--portfolio-text-primary)]
-                  transition-transform
-                  duration-[var(--portfolio-motion-fast)]
-                  hover:-translate-y-0.5
-                "
-              >
-                Let’s talk
-              </a>
-            </div>
+          <h1
+            ref={nameRef}
+            id="hero-title"
+            className="hero-title-sheen max-w-[1100px] font-display text-[1.75rem] leading-[1.12] tracking-[-0.03em] text-[var(--portfolio-text-primary)] [text-wrap:balance] sm:text-[2.25rem] sm:leading-[1.1] lg:text-[3.5rem] lg:leading-[1.08]"
+          >
+            <span className="font-semibold">Every pixel matters.</span>
+            <span className="font-normal text-[var(--portfolio-text-secondary)]">
+              {" "}
+              A creative developer who designs, builds and secures your website.
+            </span>
+          </h1>
+
+          <div
+            ref={actionsRef}
+            className="hero-actions mt-7 grid w-full grid-cols-1 gap-3 sm:mt-9 sm:grid-cols-2"
+          >
+            <a
+              href="#projects"
+              data-cursor="magnetic"
+              className="hero-action-button group inline-flex items-center justify-center gap-2.5 rounded-full border border-transparent bg-[var(--portfolio-text-primary)] px-6 font-body text-sm font-medium text-[var(--portfolio-background)] shadow-[var(--portfolio-shadow-xs)] transition-transform duration-[var(--portfolio-motion-fast)] hover:-translate-y-0.5 hover:scale-[1.02]"
+            >
+              View my work
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={16}
+                strokeWidth={1.8}
+                color="var(--portfolio-accent)"
+                aria-hidden="true"
+                className="transition-transform duration-[var(--portfolio-motion-fast)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
+
+            <a
+              href="#contact"
+              data-cursor="magnetic"
+              className="hero-action-button group inline-flex items-center justify-center gap-2.5 rounded-full border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] px-6 font-body text-sm font-medium text-[var(--portfolio-text-secondary)] [box-shadow:none] transition-[color,border-color,background-color,transform] duration-[var(--portfolio-motion-fast)] hover:-translate-y-0.5 hover:border-[var(--portfolio-border-strong)] hover:text-[var(--portfolio-text-primary)]"
+            >
+              Let&apos;s talk
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                size={16}
+                strokeWidth={1.8}
+                color="var(--portfolio-accent)"
+                aria-hidden="true"
+                className="transition-transform duration-[var(--portfolio-motion-fast)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
           </div>
         </div>
-
       </div>
     </section>
   );

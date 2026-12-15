@@ -292,6 +292,7 @@ export function GalleryCarousel({ items }: GalleryCarouselProps) {
             <button
               type="button"
               aria-label={`Enlarge ${activeItem.title}`}
+              data-cursor="view"
               onClick={() => setPreview(activeItem)}
               className="gallery-showcase-preview"
             >
@@ -313,6 +314,7 @@ export function GalleryCarousel({ items }: GalleryCarouselProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open ${activeItem.title} in a new tab`}
+                  data-cursor="open"
                   className="gallery-showcase-external"
                 >
                   <ExternalArrow />

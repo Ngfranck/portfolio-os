@@ -1227,5 +1227,20 @@
   "Your name is too long.": "Votre nom est trop long.",
   "Your name must be at least 2 characters long.": "Votre nom doit comporter au moins 2 caractères.",
   "Your project could be next": "Votre projet pourrait être le prochain",
-  "zod": "zod"
+  "zod": "zod",
+  "Visit the live site": "Voir le site",
+  "The story": "L'histoire",
+  "How it came": "Comment tout a",
+  "together.": "pris forme.",
+  "Key decisions": "Décisions clés",
+  "Design choices": "Des choix de design",
+  "that shaped the project.": "qui ont façonné le projet.",
+  "Visual system": "Système visuel",
+  "Build & quality": "Build & qualité",
+  "At a glance": "En un coup d'œil",
+  "Next project": "Projet suivant",
+  "More work": "D'autres projets",
+  "worth exploring.": "à découvrir.",
+  "View case study": "Voir l'étude de cas",
+  "Category": "Catégorie"
 }

@@ -22,13 +22,11 @@ export const metadata: Metadata = {
 
 export default function CVPage() {
   return (
-    <main
-  className="
-    min-h-screen
-    bg-[var(--portfolio-background)]
-    text-[var(--portfolio-text-primary)]
-  "
->
+    <main id="main-content" className="
+      min-h-screen
+      bg-[var(--portfolio-background)]
+      text-[var(--portfolio-text-primary)]
+    ">
   <div
     className="
       mx-auto
