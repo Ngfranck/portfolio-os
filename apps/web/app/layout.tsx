@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 
 import localFont from "next/font/local";
 
@@ -172,6 +171,9 @@ export default function RootLayout({
       data-theme="dark"
       suppressHydrationWarning
     >
+      <head>
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
         className={`${sfProDisplay.variable}`}
       >
@@ -181,7 +183,6 @@ export default function RootLayout({
       >
         Skip to main content
       </a>
-      <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <JsonLd
           data={{
             "@context": "https://schema.org",
